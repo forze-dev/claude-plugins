@@ -70,6 +70,12 @@ telemetry. In full:
   only when you provide them.
 - **Websites built with the plugin** send form submissions only to the receiver
   you configure — Telegram by default, through the PHP handler on your hosting.
+- **Credentials.** Neither the plugin nor the generated project reads any
+  credential on your machine. `npm run env` writes a file with **empty**
+  variables for you to fill in and upload to your hosting; only the site's PHP
+  handler reads it there, from `secrets/` outside the web root. Under
+  `npm run dev` the form runs in dry-run mode: it prints the message instead
+  of sending it. Claude never asks for a token in the chat.
 
 ## Links
 

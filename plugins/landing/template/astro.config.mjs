@@ -45,12 +45,36 @@ const waitForPort = async (port, attempts = 50) => {
  * — so locally you test the same file that ships to the hosting, with the same
  * limits (form.limits.json is written next to form.php from SITE.form).
  *
+ * Under `php -S` form.php runs in DRY-RUN mode: every check runs, but nothing
+ * is sent and no credentials are read from this machine — the message that
+ * would have gone to Telegram is printed here, in the dev terminal.
+ *
  * If PHP isn't installed, the form answers 503 in dev with an explanation and
  * the rest of the site works as usual. The plugin does nothing during a build.
  */
 function devPhpForm() {
 	let php = null;
 	let starting = null;
+	let logger = console;
+
+	/** PHP's request log is noise; only form.php's dry-run lines are shown. */
+	let pending = '';
+	const showDryRun = (chunk) => {
+		const lines = (pending + chunk).split(/\r?\n/);
+		pending = lines.pop();
+		for (const line of lines) {
+			const at = line.indexOf('[form dry run] ');
+			if (at === -1) continue;
+			try {
+				const { text, file } = JSON.parse(line.slice(at + '[form dry run] '.length));
+				logger.info(
+					`\nForm dry run — nothing was sent. On the hosting this goes to Telegram${file ? ` with the file "${file}"` : ''}:\n\n${text}\n`
+				);
+			} catch {
+				logger.info(line.slice(at));
+			}
+		}
+	};
 
 	const start = async () => {
 		// No shell: php.exe is found through PATH anyway, and with a shell kill()
@@ -61,8 +85,10 @@ function devPhpForm() {
 		writeFormLimits('server');
 		const port = await freePort();
 		php = spawn('php', ['-S', `127.0.0.1:${port}`, '-t', 'server'], {
-			stdio: 'ignore',
+			stdio: ['ignore', 'ignore', 'pipe'],
 		});
+		php.stderr.setEncoding('utf8');
+		php.stderr.on('data', showDryRun);
 		await waitForPort(port);
 		return port;
 	};
@@ -71,6 +97,7 @@ function devPhpForm() {
 		name: 'dev-php-form',
 		apply: 'serve',
 		configureServer(server) {
+			logger = server.config.logger;
 			server.httpServer?.once('close', () => php?.kill());
 
 			// All methods, not just POST: a GET must get a 405 from form.php itself,

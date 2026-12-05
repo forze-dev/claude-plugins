@@ -84,9 +84,15 @@ process.stdin.on('end', () => {
 	}
 
 	if (tool === 'Bash' || tool === 'PowerShell') {
-		const root = projectRoot(cwd);
-		if (!root) process.exit(0);
 		const command = String(params.command || '');
+
+		// The command may run in the project without starting there:
+		// `cd my-landing && npm install` from the parent folder.
+		const targets = [...command.matchAll(/(?:^|[;&|\n]\s*)(?:cd|pushd|Set-Location|sl)\s+(?:-Path\s+|-LiteralPath\s+)?(["']?)([^"'\n;&|]+?)\1\s*(?=$|[;&|\n])/gm)].map(
+			(match) => resolve(cwd, match[2].trim())
+		);
+		const root = [cwd, ...targets].map(projectRoot).find(Boolean);
+		if (!root) process.exit(0);
 
 		if (/\bnpm\s+audit\s+fix\b[^\n;&|]*--force/.test(command)) {
 			block(
@@ -96,8 +102,9 @@ process.stdin.on('end', () => {
 		}
 
 		// `npm install` / `npm i` without a package name reinstalls with the right
-		// to change versions. Installing a specific package is not blocked.
-		if (/\bnpm\s+(install|i)\s*($|[;&|])/m.test(command)) {
+		// to change versions — with or without flags (`npm install
+		// --legacy-peer-deps` too). Installing a specific package is not blocked.
+		if (/\bnpm\s+(?:install|i)(?:\s+-{1,2}[\w-]+(?:=\S+)?)*\s*(?:$|[;&|])/m.test(command)) {
 			block('Use `npm ci` to install dependencies in this project — exact versions from the lock file (rule 4).');
 		}
 	}

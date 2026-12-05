@@ -53,6 +53,6 @@ aren't in git and bother no one. The developer deletes them when they see fit.
 
 ## What never goes here
 
-`.env` and any credentials. They belong outside the repository: locally — `.env`
-at the project root (it's in `.gitignore`), on the hosting — one level above
-`public_html`. `temp/` is git-ignored, but it is not a secrets store.
+`.env` and any credentials. The `.env.<domain>` that `npm run env` creates sits
+at the project root (it's in `.gitignore`) only until it is filled in and
+uploaded to `secrets/` on the hosting, next to `public_html`. `temp/` is git-ignored, but it is not a secrets store.

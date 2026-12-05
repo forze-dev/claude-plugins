@@ -13,12 +13,13 @@ values into the chat):
    `…bot`. BotFather sends a token like `123456789:AA…`.
 2. Create a group for requests (or use an existing one) and add the bot.
 3. Post any message in the group.
-4. Open `https://api.telegram.org/bot<TOKEN>/getUpdates` in a browser and find
+4. Open `https://api.telegram.org/bot<YOUR_BOT_TOKEN>/getUpdates` in a browser and find
    `"chat":{"id":-100…` — that's the chat id (groups start with `-100`).
-5. Put both values into `.env.<domain>` (created empty by `npm run env`):
-   - locally — the file stays at the project root;
-   - on the hosting — in the `secrets` folder **one level above**
-     `public_html`: `/home/<user>/secrets/.env.<domain>`.
+5. Put both values into `.env.<domain>` (created empty by `npm run env`) and
+   upload it to the hosting, into the `secrets` folder in the home folder,
+   next to `public_html`: `/home/<user>/secrets/.env.<domain>`. Only the
+   hosting reads it: under `npm run dev` the form runs in dry-run mode and
+   prints the message instead of sending it.
 
 Can't find the chat id (empty `getUpdates`) — the bot can't see group
 messages: in BotFather `/setprivacy` → Disable, or send a message with the

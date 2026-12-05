@@ -31,7 +31,7 @@ const RECEIVERS = {
 			name: 'CHAT_ID',
 			how: [
 				'Add the bot to the group that should receive requests and post any message there.',
-				'Open https://api.telegram.org/bot<TOKEN>/getUpdates and copy "chat":{"id":…}.',
+				'Open https://api.telegram.org/bot<YOUR_BOT_TOKEN>/getUpdates and copy "chat":{"id":…}.',
 				'Group ids start with -100. Empty getUpdates → BotFather → /setprivacy → Disable.',
 			],
 		},

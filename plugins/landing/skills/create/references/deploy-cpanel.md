@@ -41,6 +41,12 @@ and notes on where to get each one.
 Never put the file into `public_html`, `dist/` or `public/`: anything there
 can be downloaded by anyone. `scripts/form.php` reads it from `secrets/`.
 
+**Addon domain or subdomain.** If the site's folder is inside `public_html`
+(e.g. `/home/<user>/public_html/client-site.com`), the `secrets` folder still
+goes into the **home folder**, `/home/<user>/secrets/` — not one level above
+the site's folder, which would be `public_html` itself and downloadable
+through the main domain. `form.php` looks in the home folder in both cases.
+
 ## Large files in the form
 
 If files larger than a few megabytes don't arrive: cPanel → **MultiPHP INI

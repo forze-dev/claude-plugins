@@ -11,18 +11,30 @@
  * generated from src/site.config.js (tools/limits.mjs) and placed next to this
  * file.
  *
- * Credentials come from a .env file in a `secrets` folder OUTSIDE the site root:
+ * Credentials are read ON THE HOSTING ONLY, from a .env file in a `secrets`
+ * folder in the account's home folder, outside the site root:
  *
  *   /home/user/secrets/.env.<domain>   ← the file, as created by `npm run env`
  *   /home/user/public_html/            ← the site root
  *
- * The file may also be renamed to plain `.env` inside secrets/. Locally (npm
- * run dev) the same names are read from the project root.
+ * The file may also be renamed to plain `.env` inside secrets/.
+ *
+ * Locally (`npm run dev`, PHP's built-in server) the form runs in DRY-RUN
+ * mode: every check below runs exactly as on the hosting, but nothing is sent
+ * and no credentials are read from the developer's machine — the message that
+ * would have gone to Telegram is printed in the `npm run dev` terminal instead.
+ * Real delivery is tested on the hosting, after upload.
  */
 
 declare(strict_types=1);
 
 header('Content-Type: text/plain; charset=utf-8');
+
+/**
+ * PHP's built-in server — `npm run dev` on the developer's machine. Never the
+ * SAPI of a hosting (apache2handler, fpm-fcgi, cgi-fcgi, litespeed).
+ */
+const DRY_RUN = PHP_SAPI === 'cli-server';
 
 /* ----------------------------------------------------------------- helpers */
 
@@ -137,11 +149,34 @@ function origin_allowed(string $siteUrl): bool
 
     $siteHost = parse_url($siteUrl, PHP_URL_HOST);
 
-    return $host === $siteHost
-        || $host === 'www.' . $siteHost
-        || $host === 'localhost'
-        || $host === '127.0.0.1'
-        || $host === '[::1]';
+    if ($host === $siteHost || $host === 'www.' . $siteHost) {
+        return true;
+    }
+
+    // The dev server's own pages; on the hosting a localhost origin is never ours.
+    return DRY_RUN && in_array($host, ['localhost', '127.0.0.1', '[::1]'], true);
+}
+
+/**
+ * The account's home folder on the hosting, where `secrets/` lives.
+ *
+ * Not simply "one level above the document root": an addon domain on cPanel
+ * often has its root INSIDE public_html (`/home/user/public_html/addon.com`),
+ * and one level above it is public_html itself — a secrets folder there could
+ * be downloaded through the main domain. So when the root is inside
+ * public_html, the home folder is the one that holds public_html.
+ */
+function home_dir(): string
+{
+    // form.php sits in <site root>/scripts/, so its parent is the site root.
+    $root = str_replace('\\', '/', (string) ($_SERVER['DOCUMENT_ROOT'] ?? ''));
+    $root = rtrim($root !== '' ? $root : str_replace('\\', '/', dirname(__DIR__)), '/');
+
+    if (preg_match('#^(.*)/public_html(?:/|$)#', $root, $match)) {
+        return $match[1];
+    }
+
+    return dirname($root);
 }
 
 /**
@@ -308,33 +343,6 @@ if ($hasFile) {
  */
 enforce_rate_limit((int) ($LIMITS['rateLimitSeconds'] ?? 20));
 
-/* ------------------------------------------------------------ credentials */
-
-/**
- * One level above the site root: on the hosting that is the user's home folder
- * (secrets/ lives there); under `npm run dev` the document root is server/, so
- * one level up is the project root, where the local .env files live.
- */
-$above = dirname((string) ($_SERVER['DOCUMENT_ROOT'] ?? __DIR__));
-$domain = (string) (parse_url((string) ($LIMITS['siteUrl'] ?? ''), PHP_URL_HOST) ?? '');
-
-$env = load_env(array_filter([
-    $domain !== '' ? "{$above}/secrets/.env.{$domain}" : null,
-    "{$above}/secrets/.env",
-    $domain !== '' ? "{$above}/.env.{$domain}" : null,
-    "{$above}/.env",
-]));
-
-// Only from the secrets file — never from the process environment: on shared
-// hosting that environment is not ours to rely on, and one documented source
-// is easier to reason about than two.
-$botToken = (string) ($env['TELEGRAM_BOT_TOKEN'] ?? '');
-$chatId   = (string) ($env['CHAT_ID'] ?? '');
-
-if ($botToken === '' || $chatId === '') {
-    fail(500, 'The form is not configured yet: TELEGRAM_BOT_TOKEN and CHAT_ID are missing. Put the filled .env.<domain> into the secrets folder one level above public_html.');
-}
-
 /* ----------------------------------------------------------------- message */
 
 $text = "New request from the website\n\n"
@@ -345,6 +353,43 @@ $text = "New request from the website\n\n"
 
 if ($hasFile) {
     $text .= "\n\nA file is attached.";
+}
+
+/* ---------------------------------------------------------------- dry run */
+
+/**
+ * `npm run dev`: everything above ran exactly as on the hosting; delivery does
+ * not. One JSON line on stderr — the dev server prints it in its terminal.
+ */
+if (DRY_RUN) {
+    // Straight to the process's stderr: error_log() would follow php.ini and
+    // could land in a log file nobody looks at.
+    file_put_contents('php://stderr', '[form dry run] ' . json_encode([
+        'text' => $text,
+        'file' => $hasFile ? basename((string) $upload['name']) : null,
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n");
+    echo 'Sent.';
+    exit;
+}
+
+/* ------------------------------------------------------------ credentials */
+
+$domain = (string) (parse_url((string) ($LIMITS['siteUrl'] ?? ''), PHP_URL_HOST) ?? '');
+$secrets = home_dir() . '/secrets';
+
+$env = load_env(array_filter([
+    $domain !== '' ? "{$secrets}/.env.{$domain}" : null,
+    "{$secrets}/.env",
+]));
+
+// Only from the secrets file — never from the process environment: on shared
+// hosting that environment is not ours to rely on, and one documented source
+// is easier to reason about than two.
+$botToken = (string) ($env['TELEGRAM_BOT_TOKEN'] ?? '');
+$chatId   = (string) ($env['CHAT_ID'] ?? '');
+
+if ($botToken === '' || $chatId === '') {
+    fail(500, 'The form is not configured yet: TELEGRAM_BOT_TOKEN and CHAT_ID are missing. Put the filled .env.<domain> into the secrets folder in the hosting home folder, next to public_html.');
 }
 
 /* ---------------------------------------------------------------- delivery */

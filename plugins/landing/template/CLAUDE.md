@@ -16,7 +16,7 @@ self-contained: everything needed for further work is in this file, in
 
 ```bash
 npm ci             # ci, not install — exact versions from the lock file
-npm run dev        # http://localhost:4321 — the form works if PHP 8.1+ is installed
+npm run dev        # http://localhost:4321 — the form dry-runs if PHP 8.1+ is installed
 npm run build      # build into dist/ together with form.php and .htaccess
 npm run preview    # serves dist/ (no PHP, no .htaccess)
 npm run check      # pre-launch check of dist/ — AFTER build
@@ -113,8 +113,7 @@ The same input must give the same result. Every time.
   for, not assumed.
 - **No randomness in generated content.** No `Math.random()`, no ids from
   `Date.now()`, no shuffling.
-- **No network requests during the build. A warning (not an error) names favicons still identical to the
-scaffold's.**
+- **No network requests during the build.**
 - **Dependencies stay pinned.** Don't widen version ranges.
 - **This is verifiable — so verify it.** Two consecutive builds must produce a
   byte-identical `dist/`, and `npm run pack` an identical zip.
@@ -134,17 +133,24 @@ portfolio) is a separate session and a separate stage in the task file.
 **`npm audit` — at the start of every project and before every delivery.** A
 pinned version guarantees **sameness** of the build, not its **safety**.
 
-- **Clean** — one line in the changelog.
-- **Findings** — don't run `npm audit fix --force` blindly. Read each advisory
-  and assess whether the vector is reachable in a static build with no user
-  input in rendering.
-- **The vector is real** — stop and discuss the upgrade with the developer.
-- **The vector is unreachable** — record in the changelog which CVE it is, why
-  it doesn't apply, and under what condition that assessment stops holding.
+Close what can be closed, in this order:
 
-`npm audit fix` without `--force` only changes transitive dependencies within
-their allowed ranges and leaves the direct pins alone. It may be applied, but
-only followed by verification: `npm ci`, `build`, `check`, comparing two builds.
+1. **Clean** — one line in the changelog.
+2. **Fixable without `--force`** — `npm audit fix`. It only changes transitive
+   dependencies within their allowed ranges and leaves the direct pins alone.
+3. **A pinned direct dependency with a fix in the same major** (the report
+   says the fix is "outside the stated dependency range") —
+   `npm install <package>@<fixed version> --save-exact`. The pin stays exact;
+   a major upgrade is never done this way.
+4. After 2 or 3: `npm ci`, `build`, `check`, comparing two builds, and
+   `npm audit` again. Record in the changelog what moved.
+5. **What is left** — read each advisory and assess whether the vector is
+   reachable in a static build with no user input in rendering.
+   - **Unreachable** — record in the changelog which CVE it is, why it doesn't
+     apply, and under what condition that assessment stops holding.
+   - **Real** — stop and discuss the upgrade with the developer.
+
+Never `npm audit fix --force`: it jumps major versions and breaks the pins.
 
 ### 7. Both structured-data formats
 
@@ -292,9 +298,14 @@ on where to get it. The developer fills it in and uploads it to the hosting:
 /home/<user>/public_html/            ← contents of dist/
 ```
 
-`form.php` looks for, in order: `secrets/.env.<domain>`, `secrets/.env`, then
-`.env.<domain>` and `.env` one level above the web root (that last pair is the
-project root during `npm run dev`).
+`form.php` reads it **only on the hosting**, from `secrets/.env.<domain>` or
+`secrets/.env` in the account's home folder. The home folder is the one that
+holds `public_html` — also for an addon domain whose root sits inside
+`public_html`, where "one level above the root" would still be public.
+
+**Nothing reads credentials on the developer's machine.** Under `npm run dev`
+the form runs in dry-run mode (see "The form"). Never add a local `.env`
+lookup or a `getenv()` fallback to `form.php`.
 
 **A credentials file is never in `dist/`, `public/` or `public_html`** —
 anything there can be downloaded by anyone. `.env.*` and `secrets/` are
@@ -319,8 +330,11 @@ file size use `{size}` and `{types}` (`fillMessage`).
 
 **Locally** the dev server starts `php -S` on `server/` and proxies form
 requests to it (`astro.config.mjs`). Without PHP the form answers 503 in dev
-with an explanation; the rest of the site works. In dev the credentials file
-(`.env.<domain>` or `.env`) lives at the project root.
+with an explanation; the rest of the site works. Under `php -S` `form.php`
+runs in **dry-run mode**: every check runs as on the hosting (honeypot, fill
+time, origin, file signature, rate limit), nothing is sent, and the message
+that would go to Telegram is printed in the `npm run dev` terminal. Real
+delivery is tested on the hosting after upload.
 
 ### Order of checks in `form.php`
 
@@ -364,7 +378,8 @@ visible numbers.
 ## Versions
 
 Versions in `dependencies` are **exact numbers, no `^`**. Install with
-`npm ci`. Pinned: `astro 7.3.5`, `@astrojs/sitemap 3.7.4`.
+`npm ci`. Pinned: `astro 7.4.14`, `@astrojs/sitemap 3.7.4` (as shipped; the
+audit may move the astro pin within major 7 — `package.json` is the truth).
 
 Astro 7 requires **Node 22.12+**. The PHP back end needs **PHP 8.1+** (on the
 hosting; locally — to test the form).
@@ -386,7 +401,8 @@ something that must not reach the client is left: scaffold placeholder values,
 `data-demo-content`, a missing OG image, a page without `canonical`, broken
 `ld+json`, a duplicate `id`, a broken local link, `robots.txt` without
 `Sitemap:`, missing `form.php` / `form.limits.json` / `.htaccess`, `.env` in
-the build.
+the build. A warning (not an error) names favicons still identical to the
+scaffold's.
 
 **On the unfilled scaffold it fails on purpose.** Every message names **the
 file, the problem and the fix** — keep that format.

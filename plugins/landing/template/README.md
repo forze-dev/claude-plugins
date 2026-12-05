@@ -18,13 +18,15 @@ npm ci               # ci, not install — exact versions from the lock file
 npm run dev          # http://localhost:4321
 ```
 
-Testing the form locally needs PHP 8.1+ and the filled credentials file at the
-project root (`npm run env` creates `.env.<domain>`). Without PHP the site works
-and the form replies with an explanation.
+With PHP 8.1+ installed the form runs locally in dry-run mode: every check
+runs as on the hosting, nothing is sent and no credentials are read — the
+message that would go to Telegram is printed in the `npm run dev` terminal.
+Real delivery is tested on the hosting. Without PHP the site works and the
+form replies with an explanation.
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Dev server; the form runs through local PHP |
+| `npm run dev` | Dev server; the form dry-runs through local PHP (checks run, nothing is sent) |
 | `npm run build` | Build into `dist/` with `form.php` and `.htaccess` |
 | `npm run check` | Check the built site before delivery |
 | `npm run pack` | `release/<domain>.zip` — the same files as `dist/`, zipped |

@@ -136,19 +136,38 @@ Read the project's `CLAUDE.md`. From this point it is binding.
 
 ### Stage 3. Dependency audit
 
+The scaffold's lock file is a snapshot from the day the plugin was released;
+advisories keep appearing after that. The audit that counts is the one run
+**here, on the person's machine, today** — so run it and close what can be
+closed, step by step, in this order:
+
 ```bash
 npm audit
 ```
 
-- **Clean** — one line in the changelog at stage 6.
-- **Findings** — read every advisory and assess reachability in a static
-  build (rule 6). `npm audit fix` without `--force` is acceptable if it only
-  changes transitive patch/minor versions: after it run `npm ci` and
-  `npm run build`, and confirm the direct versions in `package.json` did not
-  change. `--force` — never without talking to the person (the plugin's hook
-  blocks it anyway).
-- **A real vector that can't be closed without a major upgrade** — stop and
-  explain to the person in plain words what it means and what you propose.
+1. **Clean** — one line in the changelog at stage 6. Done.
+2. **Fixable without `--force`** (the report says `fix available via
+   npm audit fix`) — run `npm audit fix`, then `npm ci` and `npm run build`.
+   It only moves transitive versions; confirm the direct versions in
+   `package.json` did not change.
+3. **A pinned direct dependency with a fix in the same major** (e.g. `astro`
+   pinned at `7.3.5`, fixed in `7.4.14`; the report says the fix is "outside
+   the stated dependency range") — pin the fixed version exactly:
+   `npm install <package>@<fixed version> --save-exact`, then `npm ci`,
+   `npm run build`, `npm run check`. Same major only; the pin stays exact
+   (rule 4 of the project's `CLAUDE.md`).
+4. Run `npm audit` again and record the result.
+5. **What is left** (no fix, or only via a major upgrade) — read every
+   advisory and assess reachability in a static build (rule 6 of the
+   project's `CLAUDE.md`). Unreachable — record the CVE, why it doesn't apply
+   and when that would change. **A real vector** — stop and explain to the
+   person in plain words what it means and what you propose.
+
+`npm audit fix --force` — never: it jumps major versions (the plugin's hook
+blocks it anyway).
+
+Tell the person in one or two plain sentences what the audit found and what
+you updated.
 
 ### Stage 4. Client materials
 
@@ -275,9 +294,11 @@ npm run preview
 ```
 
 Give the person the address (`http://localhost:4321`) and ask them to look on
-a phone and a computer. Warn them: the form doesn't work in preview (no PHP);
-if PHP is installed, the form can be tried via `npm run dev` with a filled
-`.env`.
+a phone and a computer. Warn them: the form doesn't work in preview (no PHP).
+If PHP is installed, `npm run dev` runs the form in dry-run mode: all checks
+run, nothing is sent, and the message that would go to Telegram is printed in
+the terminal. Real delivery can only be tested on the hosting, after upload —
+nothing on this machine reads the credentials.
 
 They write revisions — you apply them, `build` + `check`, and briefly report
 what changed. Loop until they say "done". Revisions outside the scope (a new
@@ -292,6 +313,9 @@ npm run build
 npm run check
 npm run pack
 ```
+
+If `npm audit` finds anything new since stage 3, go through the same steps
+as stage 3 before building.
 
 `check` must be green. If the client provided no OG image or favicons,
 `check` fails on the OG image; don't work around it with a random picture:
@@ -332,9 +356,9 @@ Final message to the person:
    - `.env.*` and `secrets/` are git-ignored — it is never committed.
 3. what else **remains on them** — as a checklist: legal review of the privacy
    policy, OG/favicons (if not provided), a test request after upload;
-3. what is **not verified** and why (the form end to end without credentials;
+4. what is **not verified** and why (the form end to end without credentials;
    locally without PHP);
-4. that the project lives on without the plugin: `/add-section`, `/add-page`,
+5. that the project lives on without the plugin: `/add-section`, `/add-page`,
    rules in `CLAUDE.md`.
 
 Move the task to `docs/archive/` with a note "closed DD.MM.YYYY: landing

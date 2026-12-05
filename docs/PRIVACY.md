@@ -18,11 +18,14 @@ they are used, or what is built with them.
 - Your conversation with Claude, including the client materials you share, is
   processed by Anthropic under Anthropic's own terms and privacy policy — the
   plugin author has no access to it.
-- The scripts make network requests only to install the generated project's
-  dependencies from the npm registry (`npm ci`). They make no other requests.
+- The scripts make network requests only to the npm registry: to install the
+  generated project's dependencies (`npm ci`) and to check them for known
+  vulnerabilities (`npm audit`). They make no other requests.
 - Credentials (for example a Telegram bot token) are never requested in the
-  chat and never written by the plugin: you enter them yourself into a local
-  `.env.<domain>` file that is excluded from git and from the build.
+  chat, never written and never read on your machine by the plugin or the
+  generated project: you enter them yourself into a `.env.<domain>` file
+  (excluded from git and from the build) and upload it to your hosting, where
+  only the site's form handler reads it.
 
 ## Websites built with the plugins
 
