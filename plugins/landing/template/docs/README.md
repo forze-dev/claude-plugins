@@ -15,8 +15,22 @@ docs/
 ├── tasks/
 │   ├── _TEMPLATE.md        the task format — copy it, don't invent your own
 │   └── <task>.md           one file per task, split into stages
+├── design/
+│   ├── rules.md            design rules — binding, like CLAUDE.md
+│   ├── _SYSTEM.md          the format of a design system
+│   ├── system.md           this project's approved design system
+│   ├── research.md         the 8–10 references it was distilled from
+│   └── examples/           concepts as orientation, not templates
+├── brief/                  the client's text materials (+ media-sources.md)
 └── archive/                closed tasks and outdated documents
 ```
+
+## design
+
+`system.md` is written once, at the start, from design research done for this
+project, and the developer approves it. From then on it is the design: every
+section, revision and new page follows it — or the system is changed first,
+on purpose, and the change is recorded in it. `rules.md` doesn't change per project.
 
 ## changelog
 

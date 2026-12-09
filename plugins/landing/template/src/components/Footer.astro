@@ -39,7 +39,7 @@ const addressText = formatAddress();
 		<div class="footer__top">
 			<div>
 				<a class="footer__brand" href="/">
-					<Logo id="logo-footer" />
+					{SITE.logo !== 'wordmark' && <Logo id="logo-footer" />}
 					<span itemprop="name">{SITE.name}</span>
 				</a>
 				<p class="footer__description" itemprop="description">{SITE.description}</p>
@@ -77,13 +77,13 @@ const addressText = formatAddress();
 				<div class="footer__social">
 					{SITE.messengers.map((messenger) => (
 						<a
-							class="icon-btn icon-btn--on-accent"
+							class="icon-link icon-link--on-accent"
 							href={messenger.href}
 							target={messenger.href.startsWith('http') ? '_blank' : undefined}
 							rel={messenger.href.startsWith('http') ? 'noopener nofollow' : undefined}
 							aria-label={`${ui.messageOn} ${messenger.name}`}
 						>
-							<img src={messenger.icon} alt="" width="22" height="22" aria-hidden="true" />
+							<img src={messenger.icon} alt="" width="36" height="36" aria-hidden="true" />
 						</a>
 					))}
 				</div>

@@ -34,6 +34,7 @@ form replies with an explanation.
 | `npm run og` | A simple OG image from the config (only if the client has none) |
 | `npm run favicon` | Favicons from the logo mark (only if the client has none) |
 | `npm run icons:preview` | `temp/icons-preview.png` — check icons by eye |
+| `npm run shots` | `temp/shots/` — one screenshot per section, desktop and phone (after build); `-- --url <site>` for a reference |
 | `npm run preview` | Preview `dist/` (no PHP: the form doesn't work here) |
 | `npm run test:phone` | Phone mask test |
 

@@ -34,7 +34,7 @@
 	flex: 0 0 min(82%, 440px);
 	scroll-snap-align: center;
 	overflow: hidden;
-	border-radius: var(--radius-md);
+	border-radius: var(--radius-media);
 	background: var(--surface);
 }
 
@@ -54,7 +54,7 @@
 	background: var(--bg);
 	border: 1px solid var(--border);
 	border-top: none;
-	border-radius: 0 0 var(--radius-md) var(--radius-md);
+	border-radius: 0 0 var(--radius-media) var(--radius-media);
 }
 
 .gallery__hint {

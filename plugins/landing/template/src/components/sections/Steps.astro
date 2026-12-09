@@ -12,7 +12,7 @@ const { id, title, lead, items, surface = false } = Astro.props;
 ---
 
 <Section id={id} title={title} lead={lead} surface={surface}>
-	<ol class="steps" role="list">
+	<ol class="steps" role="list" style={`--steps: ${items.length}`}>
 		{items.map((item, index) => (
 			<li class="steps__item">
 				<span class="steps__number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>

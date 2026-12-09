@@ -1,8 +1,13 @@
 /**
  * The site header.
  *
- * One look on every page: light, fixed, with a hairline at the bottom. No
- * scroll states and no per-page variants.
+ * Light, fixed, with a hairline at the bottom. One variant: `header--overlay`
+ * (Base layout prop `headerOverlay`) lies transparent over a full-screen first
+ * section and becomes this solid header once the page scrolls or the mobile
+ * menu opens (`is-solid`, `is-menu-open` — src/scripts/header.js). Its text
+ * color over the first screen is `--header-over-ink` (light by default; set it
+ * dark over a light first screen). The first section owns the contrast under
+ * it — a scrim or a calm area of the photo at the top.
  */
 
 .header {
@@ -23,6 +28,36 @@
 	align-items: center;
 	gap: var(--space-5);
 	height: var(--header-height);
+}
+
+/* --- Overlay ------------------------------------------------------------ */
+
+.header--overlay {
+	transition: background-color var(--duration) var(--ease),
+		border-color var(--duration) var(--ease);
+}
+
+.header--overlay:not(.is-solid, .is-menu-open) {
+	background: transparent;
+	border-bottom-color: transparent;
+}
+
+.header--overlay:not(.is-solid, .is-menu-open) .header__logo {
+	color: var(--header-over-ink);
+}
+
+.header--overlay:not(.is-solid, .is-menu-open) .header__burger span {
+	background: var(--header-over-ink);
+}
+
+@media (min-width: 901px) {
+	.header--overlay:not(.is-solid) .header__link {
+		color: var(--header-over-ink);
+	}
+
+	.header--overlay:not(.is-solid) .header__link:hover {
+		opacity: 0.75;
+	}
 }
 
 /* --- Logo --------------------------------------------------------------- */
@@ -104,7 +139,7 @@
 	padding: 0 9px;
 	/* Pull the bars flush with the container edge. */
 	margin-right: -9px;
-	border-radius: var(--radius-sm);
+	border-radius: var(--radius-control);
 }
 
 .header__burger span {
@@ -188,7 +223,7 @@
 
 	.header__nav-footer {
 		display: flex;
-		gap: var(--space-3);
+		gap: var(--space-4);
 		margin-top: var(--space-6);
 	}
 

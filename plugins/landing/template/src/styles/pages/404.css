@@ -20,7 +20,7 @@
 	margin-inline: auto;
 	padding: var(--space-9) var(--space-8);
 	background: var(--bg);
-	border-radius: var(--radius-lg);
+	border-radius: var(--radius-surface);
 	text-align: center;
 }
 
@@ -73,7 +73,7 @@
 @media (max-width: 600px) {
 	.notfound__card {
 		padding: var(--space-7) var(--space-5);
-		border-radius: var(--radius-md);
+		border-radius: var(--radius-surface);
 	}
 
 	.notfound .btn {

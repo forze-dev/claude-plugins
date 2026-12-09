@@ -38,6 +38,11 @@
 	--ink-subtle: #5f656d;
 	--on-dark: #ffffff;
 	--on-dark-muted: rgba(255, 255, 255, 0.78);
+	/* The footer's ground: the accent by default; any dark color the design
+	   system picks. `check` verifies --on-dark and --on-dark-muted on it. */
+	--footer-bg: var(--accent);
+	/* Header text over a full-screen first section (`header--overlay`). */
+	--header-over-ink: #ffffff;
 
 	/* Surfaces — neutral grays. */
 	--bg: #ffffff;
@@ -109,13 +114,30 @@
 	--section-gap: var(--space-11);
 
 	/* ---------------------------------------------------------------
-	 * Radii — a deliberate scale. Controls, panels and the hero block should
-	 * read as different kinds of objects, so their radii differ.
+	 * Corners — ONE language for the whole site (rules.md §4 "Corners"),
+	 * set by the design system: sharp (all 0–2px), soft (one small family) or
+	 * round (generous radii, pill controls). Components never pick a radius
+	 * themselves: they use a role below.
+	 *
+	 * Nested corners are concentric: something inside a rounded container
+	 * with padding p gets radius max(0, outer − p) — never the same radius
+	 * as its container, never a bigger one.
 	 * --------------------------------------------------------------- */
 	--radius-sm: 8px;
 	--radius-md: 14px;
 	--radius-lg: 28px;
 	--radius-pill: 999px;
+
+	/** Buttons, inputs, chips, small controls — they sit side by side, so one value. */
+	--radius-control: 12px;
+	/** Panels, cards, the modal, a form panel, a CTA band. */
+	--radius-surface: 20px;
+	/** Photos and video. Usually equal to --radius-surface, or 0 for full-bleed images. */
+	--radius-media: 20px;
+
+	/* Icons that are links (messengers, socials): the icon alone, 36–40px —
+	   the design system sets the exact size. */
+	--icon-size: 36px;
 
 	/* ---------------------------------------------------------------
 	 * Shadows — only for layers that really float above the page. Flat content

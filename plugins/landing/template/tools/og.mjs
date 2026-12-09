@@ -17,7 +17,7 @@ import { existsSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 
 import { SITE } from '../src/site.config.js';
-import { TOKENS_FILE, readTokens, tokenColor, toHex } from './tokens.mjs';
+import { TOKENS_FILE, markRadius, readTokens, tokenColor, toHex } from './tokens.mjs';
 
 const OUT = 'public/assets/seo/og.jpg';
 
@@ -36,7 +36,8 @@ try {
 
 // No silent fallback color: an OG image in a color that isn't the brand's is
 // worse than none.
-const accentColor = tokenColor(readTokens(), '--accent');
+const tokens = readTokens();
+const accentColor = tokenColor(tokens, '--accent');
 if (!accentColor) {
 	console.error(`--accent in ${TOKENS_FILE} is not a plain color (hex, rgb() or var()) — set it, then run again.`);
 	process.exit(1);
@@ -72,7 +73,7 @@ const description = wrap(SITE.description, 52, 3)
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
 	<rect width="1200" height="630" fill="${accent}"/>
-	<rect x="96" y="96" width="72" height="72" rx="20" fill="#ffffff" fill-opacity="0.16"/>
+	<rect x="96" y="96" width="72" height="72" rx="${markRadius(tokens, 72)}" fill="#ffffff" fill-opacity="0.16"/>
 	<text x="132" y="132" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="42" font-weight="700" fill="#ffffff">${escape(letter)}</text>
 	<text x="96" y="300" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="76" font-weight="700" fill="#ffffff">${escape(SITE.name)}</text>
 	<text x="96" y="390" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="38" fill="#ffffff" fill-opacity="0.85">${description}</text>

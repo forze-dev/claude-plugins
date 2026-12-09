@@ -22,7 +22,7 @@ const phone = SITE.contacts.phones[0];
 		<div class="container">
 			<div class="thanks__card" data-demo-content>
 				<a class="thanks__brand" href="/" aria-label={`${SITE.name} — ${SITE.ui.home}`}>
-					<Logo />
+					{SITE.logo !== 'wordmark' && <Logo />}
 					{SITE.shortName}
 				</a>
 
@@ -47,13 +47,13 @@ const phone = SITE.contacts.phones[0];
 					<div class="thanks__messengers">
 						{SITE.messengers.map((messenger) => (
 							<a
-								class="icon-btn"
+								class="icon-link"
 								href={messenger.href}
 								target={messenger.href.startsWith('http') ? '_blank' : undefined}
 								rel={messenger.href.startsWith('http') ? 'noopener nofollow' : undefined}
 								aria-label={`${SITE.ui.messageOn} ${messenger.name}`}
 							>
-								<img src={messenger.icon} alt="" width="22" height="22" aria-hidden="true" />
+								<img src={messenger.icon} alt="" width="36" height="36" aria-hidden="true" />
 							</a>
 						))}
 					</div>

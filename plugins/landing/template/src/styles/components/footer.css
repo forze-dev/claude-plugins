@@ -8,7 +8,7 @@
 .footer {
 	margin-top: auto;
 	padding-block: var(--space-9) var(--space-6);
-	background: var(--accent);
+	background: var(--footer-bg);
 	color: var(--on-dark);
 }
 
@@ -110,7 +110,7 @@
 
 .footer__social {
 	display: flex;
-	gap: var(--space-2);
+	gap: var(--space-4);
 	margin-top: var(--space-5);
 }
 

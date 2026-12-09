@@ -313,6 +313,12 @@ if ($uploadError !== UPLOAD_ERR_OK && $uploadError !== UPLOAD_ERR_NO_FILE) {
 
 $hasFile = $uploadError === UPLOAD_ERR_OK;
 
+// The site has no file field (`SITE.form.attachments: false`): a file can only
+// come from a script, never from the page.
+if ($hasFile && ($LIMITS['attachments'] ?? true) === false) {
+    fail(400, 'Rejected.');
+}
+
 if ($hasFile) {
     if (!is_uploaded_file((string) $upload['tmp_name'])) {
         fail(400, 'Rejected.');

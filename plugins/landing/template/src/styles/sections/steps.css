@@ -2,10 +2,18 @@
 
 .steps {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	/* One row with as many columns as steps (set by the component), so five
+	   steps never leave a fifth one alone on a second row. */
+	grid-template-columns: repeat(var(--steps, 4), minmax(0, 1fr));
 	gap: var(--space-6);
 	list-style: none;
 	counter-reset: none;
+}
+
+@media (max-width: 1024px) {
+	.steps {
+		grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	}
 }
 
 .steps__item {

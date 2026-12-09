@@ -22,7 +22,7 @@ import '../styles/pages/404.css';
 		<div class="container">
 			<div class="notfound__card" data-demo-content>
 				<a class="notfound__brand" href="/" aria-label={`${SITE.name} — ${SITE.ui.home}`}>
-					<Logo />
+					{SITE.logo !== 'wordmark' && <Logo />}
 					{SITE.shortName}
 				</a>
 

@@ -16,6 +16,7 @@ function initDrawer(header) {
 		burger.setAttribute('aria-expanded', String(open));
 		burger.setAttribute('aria-label', open ? burger.dataset.labelClose : burger.dataset.labelOpen);
 		document.body.classList.toggle('is-scroll-locked', open);
+		header.classList.toggle('is-menu-open', open);
 	};
 
 	burger.addEventListener('click', () => setOpen(!nav.classList.contains('is-open')));
@@ -39,11 +40,29 @@ function initDrawer(header) {
 	});
 }
 
+/** The overlay header turns solid as soon as the page leaves its top. */
+function initOverlay(header) {
+	if (!header.classList.contains('header--overlay')) return;
+	let ticking = false;
+	const update = () => {
+		header.classList.toggle('is-solid', window.scrollY > 8);
+		ticking = false;
+	};
+	window.addEventListener('scroll', () => {
+		if (!ticking) {
+			ticking = true;
+			requestAnimationFrame(update);
+		}
+	}, { passive: true });
+	update();
+}
+
 export function initHeader() {
 	const header = document.querySelector('.header');
 	if (!header) return;
 
 	initDrawer(header);
+	initOverlay(header);
 }
 
 export default initHeader;

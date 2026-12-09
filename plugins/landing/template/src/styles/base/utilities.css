@@ -37,7 +37,7 @@
 .panel {
 	background: var(--bg);
 	border: 1px solid var(--border);
-	border-radius: var(--radius-md);
+	border-radius: var(--radius-surface);
 	padding: var(--space-6);
 }
 
@@ -107,4 +107,22 @@
 
 .skip-link:focus {
 	transform: translateY(0);
+}
+
+/**
+ * Scroll reveal (src/scripts/reveal.js). The hidden state applies only when
+ * the script has run (`has-reveal`) and motion is allowed — otherwise the
+ * element is just there.
+ */
+@media (prefers-reduced-motion: no-preference) {
+	.has-reveal [data-reveal] {
+		transition:
+			opacity 0.6s var(--ease) var(--reveal-delay, 0ms),
+			transform 0.7s var(--ease) var(--reveal-delay, 0ms);
+	}
+
+	.has-reveal [data-reveal]:not(.is-in) {
+		opacity: 0;
+		transform: translateY(1.5rem);
+	}
 }

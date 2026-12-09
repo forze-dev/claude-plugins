@@ -13,7 +13,7 @@
 	min-height: 48px;
 	padding: 0 var(--space-6);
 	border: 1px solid transparent;
-	border-radius: var(--radius-pill);
+	border-radius: var(--radius-control);
 	font-size: var(--fz-base);
 	font-weight: 600;
 	line-height: 1;
@@ -86,35 +86,31 @@
 	color: var(--accent-hover);
 }
 
-/** A round icon-only button: messengers and the modal close button. */
-.icon-btn {
+/**
+ * An icon that is a link: messengers, socials. Just the icon at its size —
+ * no circle, no background, no padding, no outline around it. The icon itself
+ * is the tap target (36–40px per the design system, `--icon-size`), so there
+ * is nothing to draw around it. Keyboard focus keeps the global focus ring.
+ */
+.icon-link {
 	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 44px;
-	height: 44px;
-	border-radius: var(--radius-pill);
-	background: var(--surface);
-	color: var(--ink);
-	text-decoration: none;
-	transition: background-color var(--duration-fast) var(--ease);
+	flex-shrink: 0;
+	line-height: 0;
+	transition: opacity var(--duration-fast) var(--ease);
 }
 
-.icon-btn:hover {
-	background: var(--surface-strong);
+.icon-link:hover {
+	opacity: 0.75;
 }
 
-.icon-btn img,
-.icon-btn svg {
-	width: 22px;
-	height: 22px;
+.icon-link img,
+.icon-link svg {
+	width: var(--icon-size);
+	height: var(--icon-size);
 }
 
-.icon-btn--on-accent {
-	background: rgba(255, 255, 255, 0.14);
-	color: var(--on-accent);
-}
-
-.icon-btn--on-accent:hover {
-	background: rgba(255, 255, 255, 0.24);
+/* On the accent ground: the icon files use currentColor, which an <img>
+   renders black — turn them white. */
+.icon-link--on-accent img {
+	filter: brightness(0) invert(1);
 }

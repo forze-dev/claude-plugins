@@ -34,8 +34,14 @@ Update: `claude plugin marketplace update forze`. Remove:
   Figma link. The skill sorts what is known, what conflicts and what is
   missing, and asks only about the gaps. It never invents a phone number,
   a price or a review.
-- **One approval point.** A task file with the page structure and every fact
-  is approved before any build work starts.
+- **Design that is researched, not defaulted.** A background agent studies
+  8–10 sites — from design galleries and the best of the client's niche —
+  screenshots them section by section and distils one design system for
+  this site; you approve it. A design critic then checks every section of the
+  built page, desktop and phone, against that system, a "made by AI" stop
+  list and a copy test against the references.
+- **One approval point.** A task file with the page structure, the approved
+  design system and every fact is approved before any build work starts.
 - **Static Astro site** that search engines read: one config drives the header,
   footer, form, JSON-LD and microdata.
 - **Request form → Telegram** through a PHP back end with honeypot, fill-time,
@@ -76,10 +82,12 @@ Remove build artifacts from `template/` before committing: `node_modules/`,
 .claude-plugin/marketplace.json     the "forze" marketplace catalog
 plugins/landing/
   .claude-plugin/plugin.json        plugin manifest
-  skills/create/SKILL.md            the /landing:create flow (9 stages)
+  skills/create/SKILL.md            the /landing:create flow (10 stages)
   skills/create/references/         brief, sections, environment, receivers, deploy
   skills/create/scripts/            doctor.mjs (environment), scaffold.mjs (project setup)
   agents/verifier.md                read-only verifier agent
+  agents/design-researcher.md       8–10 references → one design system (background)
+  agents/design-critic.md           read-only section-by-section design review
   hooks/                            guards: dist/ is build output, npm ci not install, no audit fix --force
   template/                         the project scaffold a client gets
 docs/competitive-audit.md           competitive analysis

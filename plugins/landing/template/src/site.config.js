@@ -61,6 +61,14 @@ export const SITE = {
 	name: 'Forze Landing Demo',
 	/** Shown in the header and on the phone home screen; up to ~14 characters. */
 	shortName: 'Forze Demo',
+	/**
+	 * How the brand is drawn in the header and footer when the client has no
+	 * logo file: `'mark'` — the first letter cut out of an accent square
+	 * (`Logo.astro`) next to `shortName`; `'wordmark'` — `shortName` alone,
+	 * set in `--font-display` (the design system decides). A client SVG logo
+	 * replaces `Logo.astro` either way.
+	 */
+	logo: 'mark',
 	/** Business description: the home page meta description, the footer and `description` in JSON-LD. */
 	description:
 		'A one-page website for a small business: what we do, how we work, answers to common questions and a request form that lands in Telegram.',
@@ -132,7 +140,12 @@ export const SITE = {
 		],
 	},
 
-	/** Rendered in the mobile menu, the hero, the footer and the floating bar. */
+	/**
+	 * Rendered in the mobile menu, the hero, the footer and the floating bar.
+	 * Brand icons shipped in public/assets/icons/ (Simple Icons, CC0):
+	 * telegram, whatsapp, viber, instagram — delete the ones the site doesn't
+	 * use (`npm run check` fails on an unreferenced asset).
+	 */
 	messengers: [
 		{ id: 'telegram', name: 'Telegram', href: 'https://t.me/example', icon: '/assets/icons/telegram.svg', brand: '#229ED9' },
 		{ id: 'whatsapp', name: 'WhatsApp', href: `https://wa.me/${digitsOf(PHONES[0])}`, icon: '/assets/icons/whatsapp.svg', brand: '#25D366' },
@@ -170,6 +183,13 @@ export const SITE = {
 	 * (the PHP upload limits are substituted by the build too).
 	 */
 	form: {
+		/**
+		 * The "attach a file" field. `false` when the business needs only a name,
+		 * a phone and a comment: the field, its note and its icons disappear, and
+		 * the back end rejects any file sent anyway. With `false`, delete
+		 * `attach.svg` and `attached-file.svg` (`check` fails on unused assets).
+		 */
+		attachments: true,
 		maxFileMb: MAX_FILE_MB,
 		maxFileSize: MAX_FILE_MB * 1024 * 1024,
 		allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx'],

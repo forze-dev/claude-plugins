@@ -1,8 +1,9 @@
 ---
 /**
- * The brand mark when the client has no logo: a rounded square in the accent
- * color with the first letter of `SITE.shortName` cut out of it — so the mark
- * matches the brand instead of a fixed letter. Replace this component with the
+ * The brand mark when the client has no logo: a square in the accent color,
+ * its corners following `--radius-control` (rules.md §4 "Corners"), with the
+ * first letter of `SITE.shortName` cut out of it — so the mark matches the
+ * brand instead of a fixed letter. Replace this component with the
  * client's SVG logo when there is one (keep `fill="currentColor"` so CSS
  * colors it).
  *
@@ -31,5 +32,12 @@ const letter = [...SITE.shortName.trim()][0]?.toUpperCase() ?? '';
 			fill="black">{letter}</text
 		>
 	</mask>
-	<rect width="32" height="32" rx="9" fill="currentColor" mask={`url(#${maskId})`} />
+	<rect
+		width="32"
+		height="32"
+		rx="9"
+		style="rx: min(9px, calc(var(--radius-control, 12px) * 0.66))"
+		fill="currentColor"
+		mask={`url(#${maskId})`}
+	/>
 </svg>

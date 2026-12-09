@@ -19,7 +19,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, posix } from 'node:path';
 
 import { FAVICON_FILES, isScaffoldFavicon } from './scaffold-favicons.mjs';
-import { TOKENS_FILE, contrast, readTokens, tokenColor } from './tokens.mjs';
+import { TOKENS_FILE, contrast, luminance, parseColor, readTokens, tokenColor } from './tokens.mjs';
 
 const DIST = 'dist';
 
@@ -378,8 +378,8 @@ const CONTRAST_PAIRS = [
 	['--on-accent', '--accent', 'buttons, the footer'],
 	['--on-accent', '--accent-hover', 'buttons on hover'],
 	['--on-accent', '--accent-active', 'buttons when pressed'],
-	['--on-dark', '--accent', 'footer text'],
-	['--on-dark-muted', '--accent', 'footer secondary text'],
+	['--on-dark', '--footer-bg', 'footer text'],
+	['--on-dark-muted', '--footer-bg', 'footer secondary text'],
 	['--accent', '--bg', 'links, outline buttons'],
 	['--accent', '--surface', 'links on a surface section'],
 	['--accent', '--accent-tint', 'tinted chips and the attach-file button'],
@@ -419,6 +419,57 @@ if (!existsSync(TOKENS_FILE)) {
 					? 'darken the accent ramp (keep the hue, lower the lightness); for --on-dark-muted, raise it toward --on-dark or make it equal'
 					: `darken ${text} until it reaches ${MIN_CONTRAST}:1`
 			);
+		}
+	}
+}
+
+/* -------------------------------------------- 7b. mid-tone section grounds */
+
+/**
+ * Contrast alone lets dark text on a mid-tone ochre pass at 7:1 and still
+ * read muddy (rules.md §6). A section's ground must be dark (luminance ≤ 0.18,
+ * light text) or light (≥ 0.6, dark text). Checked on the rules that paint a
+ * section root (`<section>`, `<footer>` classes in the built pages) in
+ * src/styles — a single-compound selector such as `.facts` or
+ * `.section.section--ochre` with a solid background color.
+ */
+const GROUND_DARK = 0.18;
+const GROUND_LIGHT = 0.6;
+if (existsSync(TOKENS_FILE)) {
+	const tokens = readTokens();
+	const roots = new Set();
+	for (const f of files.filter((f) => f.endsWith('.html'))) {
+		const html = readFileSync(join(DIST, f), 'utf8');
+		for (const [, cls] of html.matchAll(/<(?:section|footer)\b[^>]*\bclass="([^"]+)"/g)) {
+			for (const c of cls.split(/\s+/)) if (c && !c.startsWith('astro-')) roots.add(c);
+		}
+	}
+	const cssFiles = walk('src/styles').filter((f) => f.endsWith('.css')).map((f) => join('src/styles', f));
+	const seen = new Set();
+	for (const file of cssFiles) {
+		const css = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+		for (const [, selectors, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+			const bg = body.match(/(?:^|[;\s])background(?:-color)?\s*:\s*([^;]+)/)?.[1]?.trim();
+			if (!bg || /gradient|url\(/.test(bg)) continue;
+			const value = bg.match(/^(#[0-9a-f]{3,8}|rgba?\([^)]*\)|var\([^)]*\))/i)?.[1];
+			const color = value && parseColor(value, tokens);
+			if (!color || color.a < 1) continue;
+			const L = luminance(color);
+			if (L <= GROUND_DARK || L >= GROUND_LIGHT) continue;
+			for (const selector of selectors.split(',').map((s) => s.trim())) {
+				// The root itself, not something inside it: one compound, no pseudo-elements.
+				if (!/^(?:\.[\w-]+)+$/.test(selector)) continue;
+				const classes = selector.slice(1).split('.');
+				if (!classes.some((c) => roots.has(c))) continue;
+				const key = `${file} ${selector}`;
+				if (seen.has(key)) continue;
+				seen.add(key);
+				error(
+					file,
+					`${selector} paints a section on a mid-tone ground (${value}, luminance ${L.toFixed(2)}) — text on it reads muddy, dark or light`,
+					`make the ground dark (≤ ${GROUND_DARK}, light text) or light (≥ ${GROUND_LIGHT}, dark text); keep the mid tone for small areas — a button, a band, a number (docs/design/rules.md §6)`
+				);
+			}
 		}
 	}
 }

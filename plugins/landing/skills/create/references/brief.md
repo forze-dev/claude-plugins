@@ -33,10 +33,12 @@ the rest has a sensible default the person only confirms.
 
 | What | Note |
 | --- | --- |
-| Design source | Figma / current site / screenshots / "up to you" (then — the scaffold's look) |
-| Brand color | hex; from the logo or the mockup. None — offer 3 options, the person picks. White text on it must reach 4.5:1 — if not, the accent is darkened (see the skill) |
+| Design source | Figma / current site / screenshots / "up to you". "Up to you" means **the design research of stage 6**, never the scaffold's look |
+| Sites they like | links or names, and what they like in each; **screenshots from Dribbble, Behance, Pinterest or any site** — welcome and valuable: those sites refuse automated visits, so the person's own picks are the only way in. Saved to `temp/design/refs/client/`; they go to the design researcher first. None — fine |
+| What must not be on the site | colors, styles, imagery they dislike ("no stock smiles", "no pink") |
+| Brand color | hex; from the logo or the mockup. None — the palette comes from the design system. White text on the accent must reach 4.5:1 — if not, it is darkened (see the skill) |
 | Logo | SVG or PNG with a transparent background; none — the scaffold's text mark |
-| Photos | real photos of the business; without them the hero has no image — that's fine |
+| Photos | real photos of the business, first. Not enough — may we use free stock (Unsplash, Pexels; commercial use, no attribution)? Ask; the answer decides what the design system can use |
 
 ## Landing content
 

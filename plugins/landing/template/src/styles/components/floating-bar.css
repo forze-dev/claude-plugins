@@ -29,7 +29,7 @@
 	min-width: 0;
 	min-height: 48px;
 	padding-inline: var(--space-3);
-	border-radius: var(--radius-md);
+	border-radius: var(--radius-control);
 	background: var(--brand, var(--accent));
 	color: #ffffff;
 	text-decoration: none;

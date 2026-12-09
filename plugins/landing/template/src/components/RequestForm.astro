@@ -46,23 +46,25 @@ const [consentBefore, consentAfter = ''] = ui.formConsent.split('{link}');
 			placeholder={ui.formCommentPlaceholder}></textarea>
 	</div>
 
-	<div class="form__file">
-		<button class="form__file-trigger" type="button" data-file-trigger>
-			<img src="/assets/icons/attach.svg" alt="" width="18" height="18" aria-hidden="true" />
-			{ui.formAttach}
-		</button>
-		<input class="visually-hidden" type="file" name="drawing" data-file-input accept={accept} tabindex="-1" />
-		<div class="form__file-preview" data-file-preview hidden>
-			<img src="/assets/icons/attached-file.svg" alt="" width="18" height="18" aria-hidden="true" />
-			<span class="form__file-name" data-file-name></span>
-			<span class="form__file-size" data-file-size></span>
-			<button class="form__file-remove" type="button" data-file-remove aria-label={ui.formRemoveFile}>
-				<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-					<path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-				</svg>
+	{SITE.form.attachments && (
+		<div class="form__file">
+			<button class="form__file-trigger" type="button" data-file-trigger>
+				<img src="/assets/icons/attach.svg" alt="" width="18" height="18" aria-hidden="true" />
+				{ui.formAttach}
 			</button>
+			<input class="visually-hidden" type="file" name="drawing" data-file-input accept={accept} tabindex="-1" />
+			<div class="form__file-preview" data-file-preview hidden>
+				<img src="/assets/icons/attached-file.svg" alt="" width="18" height="18" aria-hidden="true" />
+				<span class="form__file-name" data-file-name></span>
+				<span class="form__file-size" data-file-size></span>
+				<button class="form__file-remove" type="button" data-file-remove aria-label={ui.formRemoveFile}>
+					<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+						<path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+					</svg>
+				</button>
+			</div>
 		</div>
-	</div>
+	)}
 
 	{/*
 		Honeypot: moved off-screen for people, an ordinary field for a bot. The
@@ -80,7 +82,7 @@ const [consentBefore, consentAfter = ''] = ui.formConsent.split('{link}');
 
 	{showNote && (
 		<p class="form__note">
-			{fillMessage(SITE.messages.fileNote)} {consentBefore}<a href="/privacy-policy">{ui.privacyLink}</a>{consentAfter}
+			{SITE.form.attachments && `${fillMessage(SITE.messages.fileNote)} `}{consentBefore}<a href="/privacy-policy">{ui.privacyLink}</a>{consentAfter}
 		</p>
 	)}
 </form>

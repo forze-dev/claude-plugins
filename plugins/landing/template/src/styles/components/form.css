@@ -29,7 +29,7 @@
 	padding: var(--space-3) var(--space-4);
 	background: var(--bg);
 	border: 1px solid var(--border-strong);
-	border-radius: var(--radius-sm);
+	border-radius: var(--radius-control);
 	font-size: var(--fz-base);
 	color: var(--ink);
 	transition: border-color var(--duration-fast) var(--ease),
@@ -81,7 +81,7 @@
 	gap: var(--space-2);
 	padding: var(--space-3);
 	background: var(--accent-tint);
-	border-radius: var(--radius-sm);
+	border-radius: var(--radius-control);
 	font-size: var(--fz-sm);
 	color: var(--accent);
 }
@@ -132,7 +132,7 @@
 .form__message {
 	margin: 0;
 	padding: var(--space-3) var(--space-4);
-	border-radius: var(--radius-sm);
+	border-radius: var(--radius-control);
 	font-size: var(--fz-sm);
 	font-weight: 500;
 }

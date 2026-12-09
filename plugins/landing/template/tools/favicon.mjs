@@ -2,7 +2,8 @@
  * A favicon set when the client has none: `npm run favicon`.
  *
  * The same mark as `src/components/Logo.astro` — the first letter of
- * `SITE.shortName` on a rounded square in `--accent` — so the browser tab
+ * `SITE.shortName` on a square in `--accent`, its corners following
+ * `--radius-control` (sharp site — sharp mark) — so the browser tab
  * matches the header. Writes the five files Seo.astro and the web manifest
  * refer to, at the root of public/.
  *
@@ -20,7 +21,7 @@ import { join } from 'node:path';
 
 import { SITE } from '../src/site.config.js';
 import { FAVICON_FILES, isScaffoldFavicon } from './scaffold-favicons.mjs';
-import { TOKENS_FILE, readTokens, tokenColor, toHex } from './tokens.mjs';
+import { TOKENS_FILE, markRadius, readTokens, tokenColor, toHex } from './tokens.mjs';
 
 const PUBLIC = 'public';
 
@@ -55,7 +56,7 @@ const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').repla
  * and would leave transparent corners black.
  */
 const mark = (rounded) => `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-	<rect width="512" height="512" rx="${rounded ? 144 : 0}" fill="${toHex(accentColor)}"/>
+	<rect width="512" height="512" rx="${rounded ? markRadius(tokens, 512) : 0}" fill="${toHex(accentColor)}"/>
 	<text x="256" y="256" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="320" font-weight="700" fill="${toHex(onAccentColor)}">${escape(letter)}</text>
 </svg>`;
 

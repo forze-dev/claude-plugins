@@ -48,6 +48,30 @@ export function parseColor(value, tokens = {}, depth = 0) {
 	return null;
 }
 
+/** A length token (`12px`, `0`, `var(--other)`) → pixels, or null. */
+export function tokenLength(tokens, name, depth = 0) {
+	const value = tokens[name]?.trim();
+	if (!value || depth > 10) return null;
+	const ref = value.match(/^var\(\s*(--[\w-]+)\s*(?:,\s*(.+))?\)$/);
+	if (ref) return tokens[ref[1]] ? tokenLength(tokens, ref[1], depth + 1) : parseLength(ref[2]);
+	return parseLength(value);
+}
+const parseLength = (value) => {
+	const m = value?.trim().match(/^(-?[\d.]+)(px)?$/);
+	return m ? parseFloat(m[1]) : null;
+};
+
+/**
+ * The site's corner language for generated marks: `--radius-control` (a
+ * ~48 px control) scaled to a mark of `size` px — 0 on a sharp site, close to
+ * a squircle on a round one (rules.md §4 "Corners").
+ */
+export function markRadius(tokens, size) {
+	const control = tokenLength(tokens, '--radius-control');
+	if (control === null) return Math.round(size * 0.28);
+	return Math.round(Math.min(size * 0.28, Math.max(0, control) * (size / 48)));
+}
+
 /** A token by name → color, or null. */
 export const tokenColor = (tokens, name) => parseColor(tokens[name], tokens);
 
@@ -59,7 +83,7 @@ export const over = (fg, bg) => ({
 	a: 1,
 });
 
-const luminance = ({ r, g, b }) => {
+export const luminance = ({ r, g, b }) => {
 	const channel = (v) => {
 		v /= 255;
 		return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;

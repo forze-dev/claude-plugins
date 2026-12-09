@@ -18,6 +18,7 @@ import { SITE } from '../src/site.config.js';
 export function formLimits() {
 	return {
 		siteUrl: SITE.url,
+		attachments: SITE.form.attachments !== false,
 		maxFileSize: SITE.form.maxFileSize,
 		allowedExtensions: SITE.form.allowedExtensions,
 		signatures: SITE.form.signatures,

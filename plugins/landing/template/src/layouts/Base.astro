@@ -14,7 +14,11 @@ import { preloadFonts } from '../lib/fonts.js';
 
 import '../styles/main.css';
 
-const { schema, noindex = false, ...seo } = Astro.props;
+/**
+ * `headerOverlay` — the page opens with a full-screen first section and the
+ * header lies over it, transparent, until the page scrolls (header.css).
+ */
+const { schema, noindex = false, headerOverlay = false, ...seo } = Astro.props;
 
 /**
  * The business and `WebSite` are in the graph of EVERY page, and the layout
@@ -53,7 +57,7 @@ const jsonLd = noindex ? null : graph(business(), website(), ...[schema ?? []].f
 	<body>
 		<Analytics position="body" />
 		<a class="skip-link" href="#main">{SITE.ui.skipLink}</a>
-		<Header />
+		<Header overlay={headerOverlay} />
 
 		<main id="main">
 			<slot />
@@ -69,6 +73,7 @@ const jsonLd = noindex ? null : graph(business(), website(), ...[schema ?? []].f
 			import { initFloatingBar } from '../scripts/floating-bar.js';
 			import { initModal } from '../scripts/modal.js';
 			import { initForms } from '../scripts/form.js';
+			import { initReveal } from '../scripts/reveal.js';
 
 			initHeader();
 			initFloatingBar();
@@ -76,6 +81,7 @@ const jsonLd = noindex ? null : graph(business(), website(), ...[schema ?? []].f
 			// Embedded forms (the contacts section). initModal wires the modal's form
 			// itself on first open; it is never initialized twice.
 			initForms(document.querySelector('main') ?? document);
+			initReveal();
 		</script>
 	</body>
 </html>

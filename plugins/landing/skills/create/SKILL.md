@@ -32,6 +32,24 @@ Scaffold: `${CLAUDE_PLUGIN_ROOT}/template`. References for this skill:
 - `references/receivers.md` — Telegram, and what to do about other lead receivers;
 - `references/deploy-cpanel.md` — instructions for the person: how to upload the site.
 
+Design lives in the scaffold, so it stays with the project after delivery:
+`docs/design/rules.md` (binding rules: composition, type, color, imagery,
+motion, the "made by AI" stop list, synthesis-never-a-copy) and
+`docs/design/_SYSTEM.md` (the format of the project's design system). Two
+agents of this plugin work on it: **`landing:design-researcher`** (8–10
+references studied section by section and distilled into one design system,
+in the background) and **`landing:design-critic`** (section-by-section
+screenshots against the system, including a copy test against the
+references).
+
+**Spawning this plugin's agents.** Launch them by name
+(`landing:design-researcher`, `landing:design-critic`, `landing:verifier`).
+If a name isn't registered (an older install of the plugin, a different
+host), launch a general-purpose agent instead and give it, as its prompt, the
+full text of the agent's file from `${CLAUDE_PLUGIN_ROOT}/agents/` (without
+the front matter) followed by the inputs. Only if no agent can be spawned at
+all, do its job yourself, following its file literally — and say so.
+
 ## Language
 
 Three separate languages — never mix them up:
@@ -59,24 +77,33 @@ Until the person answers at stage 0, reply in the language they wrote to you in.
 3. **List and confirm before installing software.** Installs may need admin
    rights; never do it silently.
 4. **One checkpoint before the big work** — approval of the task file
-   (stage 6). Before it — only preparation; after it — execution without
+   (stage 7), which includes the design system the person approved at
+   stage 6. Before it — only preparation; after it — execution without
    needless questions.
 5. **Never say "everything works" without checking.** The form cannot be
    tested end to end without real credentials — say exactly that.
 6. **The project's `CLAUDE.md` applies from the moment it exists.** After stage 2
    read it and follow it: changelog after every stage, determinism, both
-   structured-data formats.
+   structured-data formats. `docs/design/rules.md` is part of it.
+7. **Design is researched, never defaulted or borrowed.** The scaffold's look
+   is a neutral starting point, not a design. The look of each site comes
+   only from research done for it — 8–10 references found for this business
+   and distilled into one design system (stage 6) — never from a site you
+   know from elsewhere, the developer's own work or an earlier project. No
+   section is styled before the person has approved the system, and no
+   landing is delivered without a section-by-section look at it (stage 8).
 
 ## Stages
 
-Tell the person which stage you are on: "Stage 3 of 9 — dependency check".
+Tell the person which stage you are on: "Stage 3 of 10 — dependency check".
 
 ### Stage 0. Introduction
 
 One message:
 
-- briefly — what will happen: questions → client files → a plan to approve →
-  the site → revisions → the archive;
+- briefly — what will happen: questions → client files → design research and
+  one design system to approve → a plan to approve → the site → revisions → the
+  archive;
 - what you'll need from them: the client's materials, answers, and later a
   Telegram bot token (which they enter themselves);
 - that the skill will install software and run commands — and will ask before
@@ -103,6 +130,9 @@ entirely the script won't start — check `node -v` directly.
 - **PHP 8.1+** — recommended: without it the form can't be tested locally
   (the site still builds; the hosting has PHP).
 - **git** — recommended: without it the project is kept without commits.
+- **Chrome, Edge or Chromium** — recommended: `npm run shots` (design
+  research and review) drives an installed browser headlessly. Without one the
+  design stages fall back to reading code — say so plainly, it is a real loss.
 
 For whatever is missing, take the install commands for this OS from
 `references/environment.md`, show them to the person and **wait for
@@ -145,7 +175,7 @@ closed, step by step, in this order:
 npm audit
 ```
 
-1. **Clean** — one line in the changelog at stage 6. Done.
+1. **Clean** — one line in the changelog at stage 7. Done.
 2. **Fixable without `--force`** (the report says `fix available via
    npm audit fix`) — run `npm audit fix`, then `npm ci` and `npm run build`.
    It only moves transitive versions; confirm the direct versions in
@@ -194,43 +224,143 @@ you updated.
    `npm run og` makes a simple one from the name, description and accent
    color; look at the result before committing it. No favicons from the
    client — `npm run favicon` makes the set from the logo mark (first letter
-   of `shortName` on the accent); run it after the palette is set (stage 7)
+   of `shortName` on the accent); run it after the palette is set (stage 8)
    and look at the 32px and 180px files. The scaffold's own favicons never
    ship: `check` fails on them.
 6. **Icons.** Brand icons (WhatsApp, Telegram, Viber, Instagram, Facebook…)
-   come only from Simple Icons (https://simpleicons.org, CC0) — never draw
-   them by hand. The scaffold already has WhatsApp, Telegram and Viber from
+   come only from Simple Icons (https://simpleicons.org, CC0); interface icons
+   from one open set (Lucide, Tabler, Phosphor, Heroicons) — downloaded SVG,
+   never drawn by hand (`rules.md` §8). An icon that is a link is the icon
+   alone at 36–40px, no circle or background around it. The scaffold already has WhatsApp, Telegram and Viber from
    there. For any icon you add or change, run `npm run icons:preview` and
    **look at `temp/icons-preview.png`**: a lopsided shape or a mushy glyph at
    24px is invisible in the SVG source and obvious in the picture. Delete the
    messenger icons the client doesn't use: `check` fails on any file under
    `public/assets/` that nothing refers to, since it would ship in the zip.
+7. **Start the design research now, in the background.** As soon as the
+   niche, the audience and the tone are known (they usually are after the
+   analysis), launch the **`landing:design-researcher`** agent with
+   `run_in_background: true`. Give it: the project path; the niche, city or
+   market, audience, tone and main action; what the client gave for design
+   (logo, colors, photos, "sites I like" and `temp/design/refs/client/` —
+   with paths/links); which content
+   exists (services with prices, a process, reviews, numbers); the
+   conversation language; and whether a real browser tool (Claude in Chrome,
+   `mcp__claude-in-chrome__*`) is available in this session — with it the
+   agent can study Dribbble, Behance and Pinterest, which refuse automated
+   visits.
+   Nothing else — no reference sites of your own: the agent finds them. Don't wait for it: go on with stage 5. If the gaps of
+   stage 5 change the niche or the audience, or the person adds design
+   references, tell the agent (SendMessage) — their picks come first. (How to spawn
+   it if the name isn't registered: see "Spawning this plugin's agents"
+   above.)
 
 ### Stage 5. Brief — gaps only
 
 Ask **only** about what stage 4 put under "missing", "conflicts" or "looks
 like a guess". Use `AskUserQuestion`, grouped, with sensible defaults. The
-full list of what must be known before stage 6 is in `references/brief.md`.
-Assume nothing.
+full list of what must be known before stage 7 is in `references/brief.md`.
+Assume nothing. Design questions (references they like — offer to take
+screenshots of designs they like from Dribbble, Behance or anywhere, saved to
+`temp/design/refs/client/`, because those sites can't be browsed
+automatically; what must not be on the site; may we use stock photos) belong
+here too — not the palette: that
+comes from the design system.
 
-### Stage 6. Task file — the checkpoint
+### Stage 6. Design system
+
+The step that separates a site made for this business from a template with
+the client's text in it. Rules: `docs/design/rules.md` in the project.
+
+1. **Collect the research.** Wait for `landing:design-researcher` to finish.
+   Read `docs/design/research.md` and `docs/design/system.md` (status
+   "proposed"). **Open the reference screenshots it lists** — you can't
+   present a system you haven't looked at. Check it yourself:
+   - 8–10 references actually screenshotted (≥ 4 galleries, ≥ 4 niche). Fewer
+     — send the agent back for more before going on;
+   - every pattern traces to ≥ 2 references or is marked "own"; a pattern
+     that is one reference's block is reworked (rules §2);
+   - nothing needs a fact the brief doesn't have; it passes rules §4 and §12.
+   - the first screen and the second section are specified completely
+     (`_SYSTEM.md` §8, rules §3) — a full-screen first screen, not the
+     scaffold's split hero, at the level of detail of
+     `docs/design/examples/first-screen-stage.md` (layers, positions,
+     entrance timings, phone order); send it back if they are vague;
+   - the photo for the first screen holds bare (rules §3), and the corner
+     language is one (rules §4 "Corners") with the three radius roles set;
+2. **Show the person the system**, in plain words: the idea in one sentence,
+   the first screen and the second section first (they decide how the site
+   is perceived — describe them concretely, with the reference first screens
+   they draw on), the fonts and the palette, how the page will be built
+   section by section,
+   and the 6–8 reference screenshot paths that show what it is made of (they
+   open them). Ask with `AskUserQuestion`: approve, or change something
+   (fonts, palette, a section, the mood) — then update `system.md` and show
+   it again. A client design (Figma, mockups) replaces the research — then
+   `system.md` records the mockup's decisions instead.
+3. **Approve `docs/design/system.md`**: status "approved", the date, who
+   approved. From here on it is the one source of how the site looks.
+4. **Images.** Client photos first. Where the system needs more and the
+   person allowed stock: list what you will download (subject, site, how
+   many) and get a yes; then take them only from Unsplash or Pexels, under
+   their own license (commercial use, no attribution required), one consistent
+   look across the set, per §7 of `rules.md`. How, without API keys:
+   find candidates with web search (`site:unsplash.com/photos <subject>`,
+   `site:pexels.com/photo <subject>`), open each photo's page with web fetch
+   and **look at the photo** before choosing; download the image file itself —
+   Unsplash: the `https://images.unsplash.com/photo-…` address from the page
+   with `?w=2400&q=80&fm=jpg`; Pexels:
+   `https://images.pexels.com/photos/<id>/pexels-photo-<id>.jpeg?w=2400`.
+   Their APIs and `/download` links need keys or a browser session — don't
+   use them, and never get around a block. **Unsplash+ and sponsored
+   (Getty/iStock) results are not free**: their pages say "Unsplash+",
+   "Premium" or "Sponsored", and their image addresses are
+   `plus.unsplash.com/…` or `media.istockphoto.com/…` — skip them; only
+   `images.unsplash.com/photo-…` under the Unsplash License, and Pexels
+   under the Pexels License. The first-screen photo is chosen first and with
+   the most care: it must work full-bleed at 1440×900 and in a portrait phone
+   crop, its subject leaving room for the h1, ≥ 2400 px wide, and **bright and
+   alive on its own** — real light, highlights, a clear subject (rules §3);
+   a dim, muddy shot is replaced, never "fixed" with filters or a darker
+   scrim. Look at every downloaded file
+   before it goes into the page: the preview may differ from the file. Record every image — file,
+   page URL, author, license — in `docs/brief/media-sources.md`. Compress to
+   WebP with `sharp` (≤ 250 KB full-width, ≤ 120 KB tiles; put your
+   conversion script inside the project, e.g. `temp/convert.mjs`, and run it
+   from the project root — Node finds `sharp` from the script's folder), Latin names,
+   `public/assets/images/`. Stock shows the craft and the mood, never
+   pretends to be the client's premises, team or work — keep captions and alt
+   text honest about that.
+5. **Fonts.** If the system picks fonts other than Onest: confirm each
+   covers the site's script, take the woff2 files (OFL fonts from Google
+   Fonts are fine; only the subsets the site needs, e.g. `latin` +
+   `cyrillic`), put them with their license in `public/fonts/`, and plan the
+   change of `fonts.css`, `src/lib/fonts.js` (preload) and `--font-sans` /
+   `--font-display` for stage 8 — the same rule the project's `CLAUDE.md`
+   gives in "Fonts".
+
+### Stage 7. Task file — the checkpoint
 
 Write `docs/tasks/<slug>.md` from `docs/tasks/_TEMPLATE.md`, in the
 conversation language:
 
 - **Context** — who the client is, what they sell, to whom; sources (files in `docs/brief/`).
 - **Decided** — all brief data: contacts, phone format, domain, site language,
-  palette, lead receiver, analytics.
-- **Landing structure** — the sections in order, with anchors, and for each —
-  where the text comes from (`references/sections.md`).
+  lead receiver, analytics; and the design: a link to
+  `docs/design/system.md` with its idea in one line, fonts and palette.
+- **Landing structure** — the system's page plan: the sections in order,
+  with anchors, the pattern of each, and where the text comes from
+  (`references/sections.md`).
 - **Out of scope** — other pages, CRM integrations, a blog, etc.
 - **Stages** — per the scheme below, each with a checklist and a prompt.
   Everything in the task file, prompts included, is in the conversation language.
 
 Stage scheme (one page — the landing — plus the service pages):
 
-1. Config and tokens: `site.config.js`, `variables.css`, media.
-2. Landing: sections and copy in `index.astro`.
+1. Config and tokens: `site.config.js`, `variables.css` (the system's
+   tokens), fonts, media.
+2. Landing: sections and copy in `index.astro`, per the system's page plan,
+   components and patterns; the design review closes the stage.
 3. Privacy policy, thank-you page, 404 — copy for the client and the site language.
 4. Verification, revisions, delivery.
 
@@ -239,7 +369,7 @@ them) and ask: "Do you approve? Any item can be changed." After "yes" — the
 first entry in `docs/changelog/DD.MM.YYYY.md` (brief, audit, decisions) and a
 line in `changelog.md`; commit if git is available.
 
-### Stage 7. Execution
+### Stage 8. Execution
 
 Task stages one by one, **sequentially**. After each:
 
@@ -251,7 +381,15 @@ Task stages one by one, **sequentially**. After each:
    expect them yet.
    Fix its `FAIL`s before moving on. Verify fixes against the files, not
    against your own account of them;
-3. a changelog entry (rule 3), a commit if git is available.
+3. **after any stage that changes how the page looks** (config and tokens,
+   the landing): `npm run shots` and **open every screenshot yourself**,
+   desktop and phone; then the **`landing:design-critic`** agent with the
+   project path. Fix its `FAIL`s, take the screenshots again and **run the
+   critic again** — until it says "ready" on the final state. A FAIL you
+   closed by your own look isn't closed; the last word on the look is the
+   critic's. (Name not registered — see "Spawning this plugin's
+   agents".)
+4. a changelog entry (rule 3), a commit if git is available.
 
 What each stage is about:
 
@@ -262,7 +400,10 @@ What each stage is about:
   `social`, `nav` (section anchors), `analytics`, `lang`, `locale`, and
   `messages` and `ui` in the site language, `form.notification` (the labels
   of the request the business gets in Telegram) in the language the business
-  reads, `author` only if the client agreed to a credit. While translating,
+  reads, `form.attachments` (`false` unless the business wants files with a
+  request — then delete `attach.svg` and `attached-file.svg`), `--footer-bg`
+  if the system's footer isn't the accent, `author` only if the client agreed
+  to a credit. While translating,
   keep promises out of the interface strings that the brief doesn't make:
   "we will call you back within an hour" is a fact, not a translation. A service that travels to the customer (cleaning, repairs) keeps
   `LocalBusiness` or a subtype even without a customer-facing office: the
@@ -285,19 +426,41 @@ What each stage is about:
   `variables.css` and fails below 4.5:1 — keep colors there as hex or `rgb()`
   so it can.
   The neutrals (`--ink*`, `--surface*`, `--border*`, `--shadow-color`,
-  `--overlay`) are deliberately hue-free and fit any accent; leave them, or
-  tint all of them toward the brand as a deliberate design decision — never
-  some.
-- **Fonts.** The scaffold uses Onest (Latin + Cyrillic). If the client's
-  design needs another font, it must cover the site language's script — check
-  before switching; a font without the script silently falls back to the
-  system font.
-- **Landing.** Build `index.astro` from sections per `references/sections.md`.
-  Copy comes from the client's materials, edited for the web; what isn't
-  there isn't written. Remove `data-demo-content`. `title` up to ~60
-  characters, `description` 120–160. No logo from the client — the scaffold's
-  `Logo.astro` shows the first letter of `shortName`; a real SVG logo
-  replaces the component.
+  `--overlay`) are deliberately hue-free and fit any accent; tint all of them
+  toward the system's palette (the usual case: a warm or cool ground reads
+  as designed, pure gray as default) — never some.
+  The palette comes from `docs/design/system.md`; the brand color, if the
+  client has one, is its starting point.
+- **Fonts.** The scaffold uses Onest (Latin + Cyrillic). The system's fonts
+  replace or join it: `fonts.css` (`@font-face` with `unicode-range` per
+  subset), `src/lib/fonts.js` (preload only the files the first screen uses),
+  `--font-sans` / `--font-display`. A font without the site's script silently
+  falls back to the system font — compare the h1 in a screenshot with the
+  font's specimen. Then re-check the scale and the figures (`rules.md` §5):
+  a new display face often needs larger h3/labels/menu and lining numerals.
+- **First screen and second section first.** Build them before the rest,
+  exactly as `system.md` §8 specifies: full screen (`min-height: 100svh`),
+  edge to edge, `headerOverlay` on the `Base` layout with
+  `--header-over-ink` set for it, the h1 at poster scale, the rest at the
+  edges (rules §3). Run `npm run shots`, look at `01-*` and `02-*` on both
+  devices beside the reference first screens, and get them right before you
+  go on — everything below matters less.
+- **Landing.** Build `index.astro` by the system's page plan. The scaffold's
+  sections (`references/sections.md`) are working parts — restyle them to the
+  system's components and patterns; a pattern none of them fits is a new
+  section (component + CSS, tokens only). The scaffold's default look
+  shipped unchanged is a defect (`rules.md` §12). Styles go in
+  `src/styles/`, not one-off inline styles. Copy comes from the client's
+  materials, edited for the web; what isn't there isn't written — and
+  `rules.md` §9 says how to make that copy carry a section without inventing
+  anything. Remove `data-demo-content`. `title` up to ~60 characters,
+  `description` 120–160. No logo from the client — the design system
+  chooses: `SITE.logo: 'mark'` (the scaffold's `Logo.astro`, the first letter
+  of `shortName` cut out of an accent square) or `'wordmark'` (`shortName`
+  alone in `--font-display` — often the better fit for a type-led system;
+  style `.header__logo` / `.footer__brand`, never hide the mark with CSS).
+  The favicon is still generated from the mark. A real SVG logo replaces
+  `Logo.astro`.
 - **Service pages.** Privacy policy: company details, receiver (Telegram),
   analytics — from the brief. The draft deliberately has no retention periods,
   response deadlines or legal bases: add them only if the client gives them.
@@ -306,26 +469,30 @@ What each stage is about:
   `data-demo-content` too); promise a reply time only if the client committed
   to one.
 
-### Stage 8. Review and revisions
+### Stage 9. Review and revisions
 
 ```bash
 npm run build
+npm run shots
 npm run preview
 ```
 
-Give the person the address (`http://localhost:4321`) and ask them to look on
-a phone and a computer. Warn them: the form doesn't work in preview (no PHP).
+Give the person the address (`http://localhost:4321`) and the screenshots
+folder (`temp/shots/`), and ask them to look on a phone and a computer. Warn them: the form doesn't work in preview (no PHP).
 If PHP is installed, `npm run dev` runs the form in dry-run mode: all checks
 run, nothing is sent, and the message that would go to Telegram is printed in
 the terminal. Real delivery can only be tested on the hosting, after upload —
 nothing on this machine reads the credentials.
 
 They write revisions — you apply them, `build` + `check`, and briefly report
-what changed. Loop until they say "done". Revisions outside the scope (a new
+what changed. A visual revision also gets `npm run shots`, your own look at
+the changed sections, and the design critic again; a revision that changes
+the system (another palette, another idea) is recorded in
+`docs/design/system.md` first. Loop until they say "done". Revisions outside the scope (a new
 page, a CRM) — record in the task as follow-up work instead of doing them
 silently.
 
-### Stage 9. Delivery
+### Stage 10. Delivery
 
 ```bash
 npm audit
@@ -356,7 +523,7 @@ npm run env
 It creates `.env.<domain>` at the project root (e.g. `.env.promo.abect.com`)
 with every variable the back end reads **left empty** and a note on where to
 get each one. If the brief named a receiver other than Telegram, its variables
-must already be in `tools/env.mjs` (stage-7 work, from its documentation).
+must already be in `tools/env.mjs` (stage-8 work, from its documentation).
 Never fill in values yourself and never ask for them in the chat.
 
 The build in `dist/` stays in place: it is exactly what goes to the hosting.

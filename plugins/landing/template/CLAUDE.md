@@ -25,6 +25,7 @@ npm run env        # .env.<domain> with empty credentials and where to get them
 npm run og         # a simple OG image from the config (only with the client's consent)
 npm run favicon    # favicons from the logo mark — first letter on --accent (if the client has none)
 npm run icons:preview # temp/icons-preview.png — LOOK at every icon at 24px
+npm run shots      # temp/shots/ — one screenshot per section, desktop + phone, AFTER build; LOOK at all
 npm run test:phone # phone mask: real character-by-character typing
 ```
 
@@ -78,7 +79,11 @@ Images are compressed (with `sharp`, which Astro already installs) and given
 meaningful Latin names before they move.
 
 **Icons:** brand icons (WhatsApp, Telegram, Viber, Instagram…) come only from
-Simple Icons (CC0) — never drawn by hand. After adding or changing any icon,
+Simple Icons (CC0), interface icons from one open set (Lucide, Tabler,
+Phosphor, Heroicons) — downloaded SVG, never drawn by hand. An icon that is a
+link (messengers, socials) is the icon alone at `--icon-size` (36–40px) with
+the `icon-link` class — no circle, background, padding or border around it
+(`docs/design/rules.md` §8). After adding or changing any icon,
 run `npm run icons:preview` and look at `temp/icons-preview.png`.
 Originals stay in `temp/` — the folder is git-ignored. Credentials never go in
 `temp/`: `.env` lives outside the repository. Full description in
@@ -158,6 +163,20 @@ Never `npm audit fix --force`: it jumps major versions and breaks the pins.
 Every entity is described **twice**: as JSON-LD and as microdata. Details in
 the "Structured data" section.
 
+### 8. Design follows the design system — and is looked at
+
+`docs/design/rules.md` is binding, and `docs/design/system.md` is this
+project's approved design system, distilled from 8–10 references researched
+for this business: the idea, tokens, components, section patterns and a plan
+of every section. A change to how the page looks either follows the system or
+changes the system first (with the developer's agreement). No look is taken
+from a site outside that research, and no section copies one reference's
+block (`rules.md` §2).
+
+After any visual change: `npm run build`, `npm run shots`, and **open every
+screenshot** of the changed sections, desktop and phone. "It should look
+fine" is not a check. Details in the "Design" section.
+
 ## The main rule about data
 
 **Nothing that changes from project to project may be hard-coded in a page or
@@ -172,14 +191,46 @@ time**.
 The exception is page copy: headings, paragraphs, section items, FAQ answers.
 That is content, and it belongs in the page.
 
+## Design
+
+```
+docs/design/
+├── rules.md           binding rules: composition, type, color, imagery, motion, phone, the stop list
+├── _SYSTEM.md         the format of a design system
+├── system.md          this project's approved design system (written at the start)
+├── research.md        the 8–10 references it was distilled from
+└── examples/          concepts shown as orientation, never as templates (first-screen-stage.md)
+```
+
+- **Before styling anything, read `system.md`.** Its page plan says which
+  pattern each section uses; its components say what every button, label and
+  photo looks like; its tokens are already in `variables.css` and
+  `fonts.css`. The scaffold's sections are working parts — their default look
+  is not the design.
+- **The first screen and the second section** decide how the site is
+  perceived (`rules.md` §3): full screen (`min-height: 100svh`), edge to
+  edge, the header lying over it — `<Base headerOverlay>` makes the header
+  transparent until the page scrolls, `--header-over-ink` sets its text
+  color there. The scaffold's split `Hero` is a placeholder, not a design.
+- **Look, don't assume.** `npm run shots` serves `dist/` locally, opens it in
+  an installed Chrome/Edge headlessly and writes one screenshot per section
+  for 1440 px and 390 px into `temp/shots/`. It emulates reduced motion (the
+  page must be complete without animation) and shows sticky elements at the
+  top of their track. `npm run shots -- --url <site>` does the same for a
+  reference site, into `temp/design/refs/<host>/`.
+- **Images**: sources and licenses in `docs/brief/media-sources.md`; stock
+  never poses as the client's own premises, team or work.
+- **The stop list** (§12 of `rules.md`) is what makes a page look generated.
+  Check a new section against it before calling it done.
+
 ## Landing and sections
 
 `src/pages/index.astro` is built from the sections in `src/components/sections/`:
 
 | Section | For | Data |
 | --- | --- | --- |
-| `Hero` | first screen, the only h1 | `title`, `lead`, `facts`, `secondary`, `image` |
-| `Cards` | advantages, services, "who it's for" | `items: {title, body, price?, icon?}`, `columns` |
+| `Hero` | first screen, the only h1 — a placeholder: rebuild it per `system.md` §8 (full screen, `headerOverlay`) | `title`, `lead`, `facts`, `secondary`, `image` |
+| `Cards` | a short set of equal things — at most once per page | `items: {title, body, price?, icon?}`, `columns` |
 | `Steps` | how we work | `items: {title, body}` |
 | `Section` + `Faq` | questions and answers | array of `{question, answer}` |
 | `Section` + `Gallery` | photos of work | `items: {src, alt, caption?, width, height}` |
@@ -193,6 +244,10 @@ Rules:
   the slash — so the menu also works from the privacy page).
 - A section's styles are imported by the section component itself
   (`src/styles/sections/`), so only the CSS of sections in use is built.
+- These are working parts; their look follows `docs/design/system.md`.
+  Two neighbouring sections never share a pattern (`docs/design/rules.md`
+  §4). `data-reveal` on an element makes it settle in on scroll
+  (`src/scripts/reveal.js`); use it for meaning, not everywhere.
 - A new section is a new component in `sections/` plus its CSS. The
   `/add-section` command describes how.
 - The `data-demo-content` attribute marks scaffold demo copy. `npm run check`
@@ -276,16 +331,20 @@ The route, sitemap entry and canonical appear on their own.
 ## Fonts
 
 Onest, self-hosted in `public/fonts/`, covers Latin and Cyrillic. Which ranges
-are preloaded depends on `SITE.lang` (`src/lib/fonts.js`). Switching fonts:
-the new one must cover the site language's script — a font without it falls
-back to the system font silently. Update `fonts.css`, `src/lib/fonts.js` and
-`--font-sans` together.
+are preloaded depends on `SITE.lang` (`src/lib/fonts.js`). The design system
+usually adds a display face (`--font-display`) or replaces Onest. Switching
+fonts: the new one must cover the site language's script — a font without it
+falls back to the system font silently, and a screenshot shows it. Self-host
+the woff2 subsets with their license next to them; update `fonts.css`,
+`src/lib/fonts.js` and `--font-sans` / `--font-display` together.
 
 ## Logo
 
-No client logo — `Logo.astro` draws the first letter of `SITE.shortName` cut
-out of an accent square. A client SVG logo replaces the component (keep
-`fill="currentColor"`). Each instance needs its own `id` (the mask is
+No client logo — `SITE.logo` chooses: `'mark'` — `Logo.astro` draws the
+first letter of `SITE.shortName` cut out of an accent square, next to the
+name; `'wordmark'` — the name alone in `--font-display` (style
+`.header__logo` / `.footer__brand`). A client SVG logo replaces the component
+(keep `fill="currentColor"`). Each instance needs its own `id` (the mask is
 referenced by id; the header and footer share a page).
 
 ## Credentials and the secrets folder

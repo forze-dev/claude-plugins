@@ -40,13 +40,13 @@ const { ui } = SITE;
 					{SITE.messengers.map((messenger) => (
 						<li>
 							<a
-								class="icon-btn"
+								class="icon-link"
 								href={messenger.href}
 								target={messenger.href.startsWith('http') ? '_blank' : undefined}
 								rel={messenger.href.startsWith('http') ? 'noopener nofollow' : undefined}
 								aria-label={`${ui.messageOn} ${messenger.name}`}
 							>
-								<img src={messenger.icon} alt="" width="22" height="22" aria-hidden="true" />
+								<img src={messenger.icon} alt="" width="36" height="36" aria-hidden="true" />
 							</a>
 						</li>
 					))}

@@ -31,7 +31,7 @@
 	margin: auto;
 	padding: var(--space-7);
 	background: var(--bg);
-	border-radius: var(--radius-lg);
+	border-radius: var(--radius-surface);
 	box-shadow: var(--shadow-overlay);
 	transform: translateY(12px) scale(0.98);
 	transition: transform var(--duration) var(--ease);
@@ -98,7 +98,7 @@
 @media (max-width: 540px) {
 	.modal {
 		padding: var(--space-6) var(--space-5);
-		border-radius: var(--radius-md);
+		border-radius: var(--radius-surface);
 	}
 
 	.modal__close {
