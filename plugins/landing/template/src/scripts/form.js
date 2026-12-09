@@ -45,16 +45,25 @@ const COUNTRY_DIGITS = MASK.countryCode.replace(/\D/g, '');
  * The old version removed the country code conditionally, via
  * `if (digits.length > MASK.digits && …)` — but that condition only becomes
  * true at the very end of typing, when the corruption has already piled up.
+ *
+ * Leading zeros are dropped. People type a number the way they dial it at
+ * home — with the trunk prefix, "067 123 45 67" — or with the international
+ * prefix, "00380…". The mask used to keep that zero as the first national
+ * digit and cut the last one off: `+380 (06) 712-34-56`. It still had all the
+ * digits, so the form accepted it and a number nobody can call reached
+ * Telegram. A national number in E.164 never starts with 0 (Italy is the
+ * exception this mask does not support), so a zero there is always a prefix.
  */
 export function phoneDigits(rawValue) {
 	const body = rawValue.startsWith(PREFIX) ? rawValue.slice(PREFIX.length) : rawValue;
-	let digits = body.replace(/\D/g, '');
+	let digits = body.replace(/\D/g, '').replace(/^0+/, '');
 
 	// A number pasted from the clipboard may carry the country code again — as
 	// E.164 (15550102030) or as "+1 555 010 2030". Strip it, but only when the
-	// number wouldn't become too short without it.
+	// number wouldn't become too short without it. A trunk zero may follow it:
+	// "+380 067 123 45 67".
 	if (digits.length > MASK.digits && digits.startsWith(COUNTRY_DIGITS)) {
-		digits = digits.slice(COUNTRY_DIGITS.length);
+		digits = digits.slice(COUNTRY_DIGITS.length).replace(/^0+/, '');
 	}
 
 	return digits.slice(0, MASK.digits);

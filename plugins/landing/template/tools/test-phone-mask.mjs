@@ -122,6 +122,24 @@ const CASES = {
 			['44123', '+380 (44) 123'],
 			['4412345', '+380 (44) 123-45'],
 		],
+		// How Ukrainians actually type a number: with the trunk zero. The mask
+		// once kept the zero as a digit — "067…" became +380 (06) 712-34-56,
+		// counted as complete, and reached Telegram uncallable.
+		leadingZero: {
+			typed: [['0671234567', '+380 (67) 123-45-67']],
+			partials: [
+				['0', '+380 ('],
+				['06', '+380 (6'],
+				['067', '+380 (67'],
+			],
+			pastes: [
+				['067 123 45 67', '+380 (67) 123-45-67'],
+				['+380 067 123 45 67', '+380 (67) 123-45-67'],
+				['00380671234567', '+380 (67) 123-45-67'],
+				['(067) 123-45-67', '+380 (67) 123-45-67'],
+			],
+			incomplete: ['067123456'],
+		},
 	},
 };
 
@@ -165,6 +183,31 @@ if (expectations) {
 	is('isPhoneComplete on a full number', isPhoneComplete(formatted), true);
 	is('isPhoneComplete on an incomplete one', isPhoneComplete(typeInto(newField(), national.slice(0, -1))), false);
 	is('isPhoneComplete on an empty field', isPhoneComplete(`${MASK.countryCode} (`), false);
+
+	// A leading zero is a dialling prefix, never a digit of the number: it must
+	// neither shift the number nor make a short number look complete.
+	is('typing with a leading zero', typeInto(newField(), '0' + national), formatted);
+	is(
+		'isPhoneComplete on a short number typed with a leading zero',
+		isPhoneComplete(typeInto(newField(), '0' + national.slice(0, -1))),
+		false
+	);
+
+	const zero = expectations.leadingZero;
+	if (zero) {
+		for (const [text, expected] of zero.typed) {
+			is(`typing "${text}" with the trunk zero`, typeInto(newField(), text), expected);
+		}
+		for (const [text, expected] of zero.partials) {
+			is(`intermediate state after "${text}"`, typeInto(newField(), text), expected);
+		}
+		for (const [text, expected] of zero.pastes) {
+			is(`paste "${text}"`, pasteInto(newField(), text), expected);
+		}
+		for (const text of zero.incomplete) {
+			is(`isPhoneComplete on "${text}" (a digit short)`, isPhoneComplete(typeInto(newField(), text)), false);
+		}
+	}
 } else {
 	console.log(`  (no literal expectations for ${MASK.countryCode} — invariants only)\n`);
 }
