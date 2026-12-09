@@ -198,6 +198,17 @@ for (const page of pages) {
 		error(where, `canonical points to .html: ${canonical[1]}`, 'normalize the path with cleanPath() from src/lib/path.js');
 	}
 
+	/* --- accordions slide, they don't jump (rules.md §10) --- */
+
+	const jumping = (html.match(/<details\b[^>]*>/g) ?? []).filter((tag) => !/\sdata-accordion\b/.test(tag));
+	if (jumping.length) {
+		error(
+			where,
+			`${jumping.length} <details> without data-accordion — the answer jumps open instead of sliding`,
+			'add data-accordion to each <details> (src/scripts/accordion.js animates it; the answer is the element after <summary>)',
+		);
+	}
+
 	/* --- OG and Twitter images --- */
 
 	const images = [

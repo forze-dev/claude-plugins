@@ -106,7 +106,9 @@ how the site is perceived.
 10. **Motion, in the code**: the system's motion ideas exist
    (`data-reveal`, the section's own script); every animation
    is disabled or completed under `prefers-reduced-motion`; nothing
-   animates `width`/`top`/`left` instead of `transform`/`opacity`.
+   animates `width`/`top`/`left` instead of `transform`/`opacity`. Every
+   accordion (the FAQ, any `<details>` list) carries `data-accordion` — an
+   answer that jumps open is a FAIL (rules §10).
 11. **Weight**: `du -k public/assets/images/*` — a full-width photo over
     ~250 KB or a tile over ~120 KB is a WARN; images missing `width`/`height`
     or `loading="lazy"` below the first screen (grep `dist/index.html`) is a

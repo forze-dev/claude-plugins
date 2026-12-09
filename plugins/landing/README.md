@@ -27,8 +27,9 @@ Then, in a new empty folder: `claude`, then `/landing:create`.
   through radius roles, grounds that are light or dark (never mid-tone), a
   stop list of "made by AI" patterns. A design critic compares
   section-by-section screenshots with the references until it passes;
-  `npm run check` fails on a section painted in a mid tone, and `npm run
-  shots` warns about a murky first-screen photo.
+  `npm run check` fails on a section painted in a mid tone and on an
+  accordion (FAQ) that jumps open instead of sliding, and `npm run shots`
+  warns about a murky first-screen photo.
 - **A request form** delivered to Telegram through a small PHP handler with
   anti-spam checks (honeypot, fill time, origin, file signatures, rate limit).
 - **SEO** baked in: canonical URLs, sitemap, robots.txt, Open Graph, JSON-LD and

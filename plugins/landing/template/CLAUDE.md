@@ -248,6 +248,9 @@ Rules:
   Two neighbouring sections never share a pattern (`docs/design/rules.md`
   §4). `data-reveal` on an element makes it settle in on scroll
   (`src/scripts/reveal.js`); use it for meaning, not everywhere.
+  `data-accordion` on a `<details>` (the FAQ, any question list) makes its
+  answer slide open and shut (`src/scripts/accordion.js`) — `check` fails
+  on a `<details>` without it.
 - A new section is a new component in `sections/` plus its CSS. The
   `/add-section` command describes how.
 - The `data-demo-content` attribute marks scaffold demo copy. `npm run check`
@@ -466,8 +469,9 @@ something that must not reach the client is left: scaffold placeholder values,
 `ld+json`, a duplicate `id`, a broken local link, `robots.txt` without
 `Sitemap:`, missing `form.php` / `form.limits.json` / `.htaccess`, `.env` in
 the build, the scaffold's favicons, a file under `assets/` that nothing refers
-to, a text color below 4.5:1 on its background (computed from
-`src/styles/base/variables.css`), and English Telegram labels
+to, a `<details>` without `data-accordion`, a text color below 4.5:1 on its
+background (computed from `src/styles/base/variables.css`), and English
+Telegram labels
 (`SITE.form.notification`) on a site in another language.
 
 **On the unfilled scaffold it fails on purpose.** Every message names **the

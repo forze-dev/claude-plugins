@@ -256,6 +256,13 @@ pieces from three different kits.
   fade-up on every block. `data-reveal` (`src/scripts/reveal.js`) is
   available for elements that should settle in on scroll.
 - `transform` and `opacity` only, 200–700 ms.
+- **An accordion (the FAQ, any `<details>` list) opens and closes with a
+  short slide, never a jump**: the answer's height and opacity over
+  200–300 ms, the same ease both ways, so the content below moves instead of
+  snapping. Put `data-accordion` on the `<details>`
+  (`src/scripts/accordion.js`; the answer is the element after `<summary>`).
+  This is the one place height animates. Native `<details>` stays the base:
+  without JS or under reduced motion it opens instantly.
 - **Under `prefers-reduced-motion` everything is visible and complete.**
   `npm run shots` captures in that mode.
 - Don't: scroll hijacking, parallax that fights reading, auto-rotating
