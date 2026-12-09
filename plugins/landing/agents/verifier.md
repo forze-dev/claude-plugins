@@ -37,9 +37,13 @@ Run from the project root. Each item is a command or a concrete claim.
 5. **Faithfulness to the brief.** Every contact, price, number and review on
    the page is in the task file or in `src/site.config.js`. A fact that isn't
    there is an "invented" defect (rule 4), however plausible.
-6. **Demo leftovers.** `grep -r "data-demo-content" src/` is empty at the final
-   stage. The scaffold's copy ("A clear one-line promise…", "Replace these…")
-   is gone.
+6. **Demo leftovers.** At the final stage `grep -rl "data-demo-content" dist/`
+   is empty — search `dist/`, not `src/`: source comments name the attribute
+   and never reach the build. The scaffold's copy ("A clear one-line
+   promise…", "Replace these…") is gone. No file under `dist/assets/` that
+   nothing refers to, and no scaffold favicons (`npm run check` names both).
+   On a site not in English, the Telegram labels (`SITE.form.notification`)
+   are translated.
 7. **Menu.** Every `href="/#id"` from `SITE.nav` has a matching section with
    that `id` in `dist/index.html`.
 8. **Form.** `dist/scripts/form.php`, `dist/scripts/form.limits.json` and
@@ -54,6 +58,9 @@ Run from the project root. Each item is a command or a concrete claim.
 11. **Credentials** (final stage only): `.env.<domain>` exists at the project
     root with every variable empty; no `.env*` file in `dist/` or `public/`.
 12. **Audit.** `npm audit` — record the result.
+13. **Contrast.** `npm run check` computes every text/background pair of
+    `variables.css`; quote any ratio below 4.5:1. If the palette uses a color
+    it can't parse (`color-mix()`, `oklch()`), that is a FAIL too — say which.
 
 ## Report
 

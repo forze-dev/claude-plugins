@@ -13,9 +13,11 @@
  * Refuses to overwrite an existing og.jpg unless run with `-- --force`.
  */
 
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
 
 import { SITE } from '../src/site.config.js';
+import { TOKENS_FILE, readTokens, tokenColor, toHex } from './tokens.mjs';
 
 const OUT = 'public/assets/seo/og.jpg';
 
@@ -32,8 +34,15 @@ try {
 	process.exit(1);
 }
 
-const tokens = readFileSync('src/styles/base/variables.css', 'utf8');
-const accent = tokens.match(/--accent:\s*(#[0-9a-fA-F]{6})/)?.[1] ?? '#14532d';
+// No silent fallback color: an OG image in a color that isn't the brand's is
+// worse than none.
+const accentColor = tokenColor(readTokens(), '--accent');
+if (!accentColor) {
+	console.error(`--accent in ${TOKENS_FILE} is not a plain color (hex, rgb() or var()) — set it, then run again.`);
+	process.exit(1);
+}
+const accent = toHex(accentColor);
+const letter = [...SITE.shortName.trim()][0]?.toUpperCase() ?? '';
 
 const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -64,10 +73,13 @@ const description = wrap(SITE.description, 52, 3)
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
 	<rect width="1200" height="630" fill="${accent}"/>
 	<rect x="96" y="96" width="72" height="72" rx="20" fill="#ffffff" fill-opacity="0.16"/>
+	<text x="132" y="132" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="42" font-weight="700" fill="#ffffff">${escape(letter)}</text>
 	<text x="96" y="300" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="76" font-weight="700" fill="#ffffff">${escape(SITE.name)}</text>
 	<text x="96" y="390" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="38" fill="#ffffff" fill-opacity="0.85">${description}</text>
 	<text x="96" y="560" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="30" fill="#ffffff" fill-opacity="0.7">${escape(new URL(SITE.url).hostname)}</text>
 </svg>`;
 
+// public/assets/seo/ is empty in the scaffold, so git doesn't keep it.
+mkdirSync(dirname(OUT), { recursive: true });
 await sharp(Buffer.from(svg)).jpeg({ quality: 88 }).toFile(OUT);
 console.log(`Created ${OUT} (1200×630). Look at it before committing — the text must fit.`);

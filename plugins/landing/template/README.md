@@ -32,6 +32,7 @@ form replies with an explanation.
 | `npm run pack` | `release/<domain>.zip` — the same files as `dist/`, zipped |
 | `npm run env` | `.env.<domain>` — empty credentials with notes on where to get them |
 | `npm run og` | A simple OG image from the config (only if the client has none) |
+| `npm run favicon` | Favicons from the logo mark (only if the client has none) |
 | `npm run icons:preview` | `temp/icons-preview.png` — check icons by eye |
 | `npm run preview` | Preview `dist/` (no PHP: the form doesn't work here) |
 | `npm run test:phone` | Phone mask test |
@@ -80,7 +81,7 @@ npm run build && npm run check && npm run pack && npm run env
 
 ## Before handing over to the client
 
-- [ ] `npm run check` is green (and its favicon warning is resolved or agreed)
+- [ ] `npm run check` is green
 - [ ] The client's OG image, favicons and logo are in place
 - [ ] A lawyer has reviewed the privacy policy
 - [ ] `.env.<domain>` is filled in and sits in `secrets/` on the hosting

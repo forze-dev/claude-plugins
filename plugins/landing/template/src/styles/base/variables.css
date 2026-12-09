@@ -10,9 +10,17 @@
 	/* ---------------------------------------------------------------
 	 * Color
 	 *
+	 * Recoloring for a client: the accent ramp is the brand. Everything else
+	 * here is neutral on purpose, so a new accent never sits next to the
+	 * scaffold's hue. Tint the neutrals toward the brand only as a deliberate
+	 * design step — all of them, in this file.
+	 *
 	 * The accent is a structural color, not just a button fill: the footer is
 	 * filled with it, so the brand owns large areas of the page rather than a
 	 * few small elements.
+	 *
+	 * `npm run check` computes the contrast of every text/background pair
+	 * below (WCAG AA, 4.5:1) and fails the launch on any that falls short.
 	 * --------------------------------------------------------------- */
 	--accent: #14532d;
 	--accent-hover: #1a6b3a;
@@ -21,28 +29,34 @@
 	--accent-tint-strong: #d3e5d8;
 	--on-accent: #ffffff;
 
-	/* Text. Ink sits in the same green family as the accent, so the page reads
-	   as one palette rather than "black text plus a green button". */
-	--ink: #111813;
-	--ink-muted: #4a5a50;
-	--ink-subtle: #6b7d72;
-	--on-dark: #eef3ee;
-	--on-dark-muted: #b8c9bd;
+	/* Text. --on-dark and --on-dark-muted are the footer's text on --accent;
+	   a semi-transparent white follows any accent. If --on-dark-muted can't
+	   reach 4.5:1 on a lighter accent, make it equal to --on-dark — the footer
+	   keeps its hierarchy through size and weight. */
+	--ink: #16181b;
+	--ink-muted: #4a4f56;
+	--ink-subtle: #5f656d;
+	--on-dark: #ffffff;
+	--on-dark-muted: rgba(255, 255, 255, 0.78);
 
-	/* Surfaces. Cool stone-green tints, deliberately not cream. */
+	/* Surfaces — neutral grays. */
 	--bg: #ffffff;
-	--surface: #f2f4f1;
-	--surface-strong: #e6eae4;
-	--border: #dfe4de;
-	--border-strong: #c6cfc6;
+	--surface: #f4f5f6;
+	--surface-strong: #e9ebee;
+	--border: #e2e5e9;
+	--border-strong: #c9ced4;
+
+	/* Shadows and the modal backdrop — a neutral near-black. */
+	--shadow-color: 16, 20, 24;
+	--overlay: rgba(16, 20, 24, 0.6);
 
 	/* Statuses */
 	--danger: #b3261e;
 	--danger-bg: #fdecea;
 	--warning: #8a5a00;
 	--warning-bg: #fdf4e3;
-	--success: #15803d;
-	--success-bg: #e8f1ea;
+	--success: #166534;
+	--success-bg: #e8f3eb;
 
 	/* ---------------------------------------------------------------
 	 * Typography — one typeface, a 1.25 modular scale.
@@ -107,8 +121,8 @@
 	 * Shadows — only for layers that really float above the page. Flat content
 	 * gets a tinted surface and a hairline border instead.
 	 * --------------------------------------------------------------- */
-	--shadow-raised: 0 4px 16px rgba(17, 24, 19, 0.08);
-	--shadow-overlay: 0 24px 60px rgba(17, 24, 19, 0.22);
+	--shadow-raised: 0 4px 16px rgba(var(--shadow-color), 0.08);
+	--shadow-overlay: 0 24px 60px rgba(var(--shadow-color), 0.22);
 
 	/* Layout */
 	--container: 1200px;

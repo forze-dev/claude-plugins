@@ -213,6 +213,22 @@ export const SITE = {
 		 * both from its current documentation.
 		 */
 		receivers: ['telegram'],
+		/**
+		 * The request message the business receives (Telegram), assembled by
+		 * server/form.php. Write it in the language the business reads —
+		 * usually the site language; `npm run check` fails on a non-English
+		 * site while these are still the English defaults.
+		 */
+		notification: {
+			title: 'New request from the website',
+			name: 'Name',
+			phone: 'Phone',
+			comment: 'Comment',
+			page: 'Page',
+			notProvided: 'Not provided',
+			noComment: 'No comment',
+			fileAttached: 'A file is attached.',
+		},
 	},
 
 	/**

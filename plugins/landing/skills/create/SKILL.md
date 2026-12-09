@@ -192,13 +192,19 @@ you updated.
    For compression use `sharp`: Astro already installs it, nothing needs
    downloading. No OG image from the client — with the person's consent,
    `npm run og` makes a simple one from the name, description and accent
-   color; look at the result before committing it.
+   color; look at the result before committing it. No favicons from the
+   client — `npm run favicon` makes the set from the logo mark (first letter
+   of `shortName` on the accent); run it after the palette is set (stage 7)
+   and look at the 32px and 180px files. The scaffold's own favicons never
+   ship: `check` fails on them.
 6. **Icons.** Brand icons (WhatsApp, Telegram, Viber, Instagram, Facebook…)
    come only from Simple Icons (https://simpleicons.org, CC0) — never draw
    them by hand. The scaffold already has WhatsApp, Telegram and Viber from
    there. For any icon you add or change, run `npm run icons:preview` and
    **look at `temp/icons-preview.png`**: a lopsided shape or a mushy glyph at
-   24px is invisible in the SVG source and obvious in the picture.
+   24px is invisible in the SVG source and obvious in the picture. Delete the
+   messenger icons the client doesn't use: `check` fails on any file under
+   `public/assets/` that nothing refers to, since it would ship in the zip.
 
 ### Stage 5. Brief — gaps only
 
@@ -254,8 +260,11 @@ What each stage is about:
   or a subtype; online only → `Organization`, `address: null`), `PHONES`,
   `PHONE_FORMAT`, contacts, hours, messengers (only those the client gave),
   `social`, `nav` (section anchors), `analytics`, `lang`, `locale`, and
-  `messages` and `ui` in the site language, `author` only if the client agreed
-  to a credit. A service that travels to the customer (cleaning, repairs) keeps
+  `messages` and `ui` in the site language, `form.notification` (the labels
+  of the request the business gets in Telegram) in the language the business
+  reads, `author` only if the client agreed to a credit. While translating,
+  keep promises out of the interface strings that the brief doesn't make:
+  "we will call you back within an hour" is a fact, not a translation. A service that travels to the customer (cleaning, repairs) keeps
   `LocalBusiness` or a subtype even without a customer-facing office: the
   address is then the legal one (`ui.address` says so), and `areaServed` names
   the city or region it works in.
@@ -266,8 +275,19 @@ What each stage is about:
   oranges and yellows often fail), darken it step by step until it does — keep
   the hue, change only lightness — and use that as `--accent`; make `-hover`
   and `-active` darker still, never lighter. The untouched brand color can
-  still appear on the OG image and as a large decorative fill. Record the
-  decision in the task file.
+  still appear as a large decorative fill. Record the decision in the task
+  file.
+  The rule covers every text color, not only white on the accent: the footer
+  is filled with `--accent`, so `--on-dark` and `--on-dark-muted` sit on it
+  too, and `--accent` itself is link text on `--bg`, `--surface` and
+  `--accent-tint`. If `--on-dark-muted` can't reach 4.5:1 on a lighter accent,
+  make it equal to `--on-dark`. `npm run check` computes all these pairs from
+  `variables.css` and fails below 4.5:1 — keep colors there as hex or `rgb()`
+  so it can.
+  The neutrals (`--ink*`, `--surface*`, `--border*`, `--shadow-color`,
+  `--overlay`) are deliberately hue-free and fit any accent; leave them, or
+  tint all of them toward the brand as a deliberate design decision — never
+  some.
 - **Fonts.** The scaffold uses Onest (Latin + Cyrillic). If the client's
   design needs another font, it must cover the site language's script — check
   before switching; a font without the script silently falls back to the
@@ -317,10 +337,11 @@ npm run pack
 If `npm audit` finds anything new since stage 3, go through the same steps
 as stage 3 before building.
 
-`check` must be green. If the client provided no OG image or favicons,
-`check` fails on the OG image; don't work around it with a random picture:
-tell the person what's needed and offer an option (a simple OG image with the
-logo and name — only with their consent).
+`check` must be green. Without the client's OG image it fails on the OG
+image; with the scaffold's favicons it fails on the favicons. Don't work
+around either with a random picture: tell the person what's needed and offer
+`npm run og` and `npm run favicon` — the logo mark and the name, only with
+their consent.
 
 Verify determinism: keep a copy of `release/<domain>.zip`, run
 `npm run build` and `npm run pack` again, compare — the archives must be

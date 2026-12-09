@@ -7,14 +7,19 @@
  * after deployment: an OG image that doesn't exist; a placeholder domain left
  * in the canonical; a page without `<title>`; a JSON-LD block that doesn't parse.
  *
+ * One exception to "works on dist/": the color contrast is computed from
+ * `src/styles/base/variables.css`, where the tokens still have their names.
+ *
  * The script changes NOTHING — it only reads. No dependencies: plain Node.
  *
  * Exit code: 0 — all clean (warnings don't count), 1 — there are errors.
  */
 
-import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, posix } from 'node:path';
+
+import { FAVICON_FILES, isScaffoldFavicon } from './scaffold-favicons.mjs';
+import { TOKENS_FILE, contrast, readTokens, tokenColor } from './tokens.mjs';
 
 const DIST = 'dist';
 
@@ -22,14 +27,18 @@ const DIST = 'dist';
  * Values left over from the scaffold's initial config. If they reached
  * `dist/`, the config wasn't filled in for the client, and the site would go
  * to production with someone else's contacts.
+ *
+ * `bounded` values are matched as a whole domain or handle, not as a
+ * substring: `example.com` must not fire on a real `shop.example.com.ua`, and
+ * `t.me/example` not on `t.me/example_bakery`.
  */
 const PLACEHOLDERS = [
-	{ value: 'example.com', fix: 'fill in SITE.url in src/site.config.js' },
-	{ value: 'hello@example.com', fix: 'fill in SITE.contacts.email' },
+	{ value: 'example.com', bounded: true, fix: 'fill in SITE.url in src/site.config.js' },
+	{ value: 'hello@example.com', bounded: true, fix: 'fill in SITE.contacts.email' },
 	{ value: 'Forze Landing Demo', fix: 'fill in SITE.name and SITE.shortName' },
 	{ value: '+1 (555) 010-20', fix: 'fill in PHONES in src/site.config.js' },
-	{ value: 'https://t.me/example', fix: 'fill in SITE.messengers' },
-	{ value: 'instagram.com/example', fix: 'fill in SITE.social' },
+	{ value: 'https://t.me/example', bounded: true, fix: 'fill in SITE.messengers' },
+	{ value: 'instagram.com/example', bounded: true, fix: 'fill in SITE.social' },
 	{ value: '350 Fifth Avenue', fix: 'fill in SITE.contacts.address or set address: null' },
 	{
 		value: 'data-demo-content',
@@ -268,8 +277,22 @@ for (const page of pages) {
 
 const textFiles = files.filter((f) => /\.(html|xml|txt|json|webmanifest|js|css)$/.test(f));
 
-for (const { value, fix } of PLACEHOLDERS) {
-	const hits = textFiles.filter((f) => readFileSync(join(DIST, f), 'utf8').includes(value));
+/**
+ * A bounded value may stand after `www.` but is not part of a longer domain or
+ * handle: no letter, digit, `_`, `-` or `.` glued on either side (a dot that
+ * ends a sentence is fine).
+ */
+const matcher = ({ value, bounded }) => {
+	if (!bounded) return (text) => text.includes(value);
+	const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+	const re = new RegExp(`(?<![\\w.-])(?:www\\.)?${escaped}(?![\\w-]|\\.\\w)`);
+	return (text) => re.test(text);
+};
+
+for (const placeholder of PLACEHOLDERS) {
+	const { value, fix } = placeholder;
+	const found = matcher(placeholder);
+	const hits = textFiles.filter((f) => found(readFileSync(join(DIST, f), 'utf8')));
 	if (hits.length) {
 		const shown = hits.slice(0, 4).map((h) => 'dist/' + h).join(', ');
 		error(
@@ -310,27 +333,131 @@ for (const file of files) {
 /* ------------------------------------------------- 5. scaffold favicons */
 
 /**
- * The scaffold's own favicons, by SHA-256. A warning, not an error: a client
- * without a logo may launch with them — but it must be a decision, not an
- * oversight.
+ * The scaffold's own favicons would show the scaffold's mark in every
+ * client's browser tab. An error since `npm run favicon` exists: a client
+ * without a favicon gets one generated from the logo mark in a second.
  */
-const SCAFFOLD_FAVICONS = new Set([
-	'ee435a96f3fee6fbb148f44ada20e4571f36fed3a8deb58c78f689ba5c14c2aa',
-	'18afb9b03872572813987921a325fef917b63fc708348bd74f588609f7952ee8',
-	'9b498caaa6d0ae61f3ffe2f0bc6b7237eb41ce79ae248a510021e98bf15a6c11',
-	'd5ea1586facca8b506cbeb08f6326383beaaacef2eaa8d3448035f79685efe83',
-	'b230d88ae9a7d242be1867478c8dd93ce196b6a4975f87dadb511b1ea16f71e7',
-]);
-
-const leftover = files.filter(
-	(f) => /^(favicon|apple-touch-icon|android-chrome)/.test(f) && SCAFFOLD_FAVICONS.has(createHash('sha256').update(readFileSync(join(DIST, f))).digest('hex'))
-);
+const leftover = FAVICON_FILES.filter((f) => files.includes(f) && isScaffoldFavicon(join(DIST, f)));
 if (leftover.length) {
-	warn(
+	error(
 		leftover.map((f) => 'dist/' + f).join(', '),
 		'these are still the scaffold favicons',
-		"put the client's favicon set into public/ (same file names), or confirm with the client that the scaffold ones stay"
+		"put the client's favicon set into public/ (same file names), or run `npm run favicon` — the logo mark (first letter of SITE.shortName on --accent)"
 	);
+}
+
+/* ---------------------------------------------- 6. unreferenced assets */
+
+/**
+ * Everything in public/ is copied into the build and the zip. A file under
+ * assets/ that nothing in the built site refers to — a scaffold demo image, a
+ * messenger icon the client doesn't use, an original photo next to its
+ * compressed copy — is shipped to the hosting for nothing.
+ */
+const corpus = textFiles.map((f) => readFileSync(join(DIST, f), 'utf8')).join('\n');
+const unused = files.filter(
+	(f) => f.startsWith('assets/') && !corpus.includes(f) && !corpus.includes(encodeURI(f))
+);
+if (unused.length) {
+	error(
+		unused.map((f) => 'dist/' + f).join(', '),
+		`${unused.length} file(s) under assets/ that no page, style or script refers to`,
+		'delete them from public/ (or use them on the page) — they would be uploaded to the hosting for nothing'
+	);
+}
+
+/* --------------------------------------------------- 7. color contrast */
+
+/**
+ * The palette is checked where it is defined — src/styles/base/variables.css —
+ * because minified CSS in dist/ no longer says which token is which. Every
+ * pair is text over a background the scaffold actually draws; WCAG AA for
+ * normal text is 4.5:1.
+ */
+const CONTRAST_PAIRS = [
+	['--on-accent', '--accent', 'buttons, the footer'],
+	['--on-accent', '--accent-hover', 'buttons on hover'],
+	['--on-accent', '--accent-active', 'buttons when pressed'],
+	['--on-dark', '--accent', 'footer text'],
+	['--on-dark-muted', '--accent', 'footer secondary text'],
+	['--accent', '--bg', 'links, outline buttons'],
+	['--accent', '--surface', 'links on a surface section'],
+	['--accent', '--accent-tint', 'tinted chips and the attach-file button'],
+	['--ink', '--bg', 'body text'],
+	['--ink', '--surface', 'body text on a surface section'],
+	['--ink-muted', '--bg', 'lead paragraphs, answers'],
+	['--ink-muted', '--surface', 'lead paragraphs on a surface section'],
+	['--ink-subtle', '--bg', 'captions, hints, meta'],
+	['--ink-subtle', '--surface', 'captions on a surface section'],
+	['--danger', '--danger-bg', 'form error message'],
+	['--warning', '--warning-bg', 'form warning message'],
+	['--success', '--success-bg', 'form success message'],
+];
+const MIN_CONTRAST = 4.5;
+
+if (!existsSync(TOKENS_FILE)) {
+	error(TOKENS_FILE, 'file is missing — the palette cannot be checked', 'restore it from the scaffold');
+} else {
+	const tokens = readTokens();
+	for (const [text, background, where] of CONTRAST_PAIRS) {
+		const fg = tokenColor(tokens, text);
+		const bg = tokenColor(tokens, background);
+		if (!fg || !bg || bg.a < 1) {
+			error(
+				TOKENS_FILE,
+				`cannot compute ${text} on ${background} (${where}): ${!fg ? text : background} is not a plain color (hex, rgb() or var())${bg && bg.a < 1 ? ', or the background is transparent' : ''}`,
+				'write the color as hex or rgb() so its contrast can be verified'
+			);
+			continue;
+		}
+		const ratio = contrast(fg, bg);
+		if (ratio < MIN_CONTRAST) {
+			error(
+				TOKENS_FILE,
+				`${text} on ${background} is ${ratio.toFixed(2)}:1, below ${MIN_CONTRAST}:1 (${where})`,
+				text.startsWith('--on-') || background.startsWith('--accent')
+					? 'darken the accent ramp (keep the hue, lower the lightness); for --on-dark-muted, raise it toward --on-dark or make it equal'
+					: `darken ${text} until it reaches ${MIN_CONTRAST}:1`
+			);
+		}
+	}
+}
+
+/* ------------------------------------- 8. language of the lead message */
+
+/**
+ * The request the business receives in Telegram is assembled by form.php from
+ * `SITE.form.notification` (via form.limits.json). On a site that isn't in
+ * English, labels still equal to the scaffold's English mean the owner gets
+ * requests in a language nobody configured.
+ */
+const ENGLISH_NOTIFICATION = {
+	title: 'New request from the website',
+	name: 'Name',
+	phone: 'Phone',
+	comment: 'Comment',
+	page: 'Page',
+	notProvided: 'Not provided',
+	noComment: 'No comment',
+	fileAttached: 'A file is attached.',
+};
+
+const siteLang = home.match(/<html[^>]*\slang="([^"]+)"/)?.[1] ?? '';
+if (files.includes('scripts/form.limits.json') && siteLang && !/^en\b/i.test(siteLang)) {
+	let notification = {};
+	try {
+		notification = JSON.parse(readFileSync(join(DIST, 'scripts/form.limits.json'), 'utf8')).notification ?? {};
+	} catch {}
+	const english = Object.entries(ENGLISH_NOTIFICATION)
+		.filter(([key, value]) => (notification[key] ?? value) === value)
+		.map(([key]) => key);
+	if (english.length) {
+		error(
+			'dist/scripts/form.limits.json',
+			`the site is in "${siteLang}", but the Telegram request labels are still English: ${english.join(', ')}`,
+			'translate SITE.form.notification in src/site.config.js into the language the business reads'
+		);
+	}
 }
 
 /* ----------------------------------------------------------------- output */

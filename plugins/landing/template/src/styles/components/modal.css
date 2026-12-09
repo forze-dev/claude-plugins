@@ -13,7 +13,7 @@
 	align-items: center;
 	justify-content: center;
 	padding: var(--space-4);
-	background: rgba(17, 24, 19, 0.6);
+	background: var(--overlay);
 	backdrop-filter: blur(3px);
 	opacity: 0;
 	transition: opacity var(--duration) var(--ease);

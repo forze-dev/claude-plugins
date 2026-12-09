@@ -345,14 +345,24 @@ enforce_rate_limit((int) ($LIMITS['rateLimitSeconds'] ?? 20));
 
 /* ----------------------------------------------------------------- message */
 
-$text = "New request from the website\n\n"
-    . 'Name: ' . field('username', $maxFieldLength, 'Not provided') . "\n"
-    . 'Phone: ' . field('phone', $maxFieldLength, 'Not provided') . "\n"
-    . 'Comment: ' . field('comment', $maxFieldLength, 'No comment') . "\n"
-    . 'Page: ' . field('page', $maxFieldLength, '/');
+/*
+ * Labels come from SITE.form.notification (via form.limits.json), so the
+ * business reads requests in its own language. The English fallback only
+ * covers a limits file built before the labels existed.
+ */
+$labels = (isset($LIMITS['notification']) && is_array($LIMITS['notification'])) ? $LIMITS['notification'] : [];
+$label = static function (string $key, string $fallback) use ($labels): string {
+    return (isset($labels[$key]) && is_string($labels[$key]) && $labels[$key] !== '') ? $labels[$key] : $fallback;
+};
+
+$text = $label('title', 'New request from the website') . "\n\n"
+    . $label('name', 'Name') . ': ' . field('username', $maxFieldLength, $label('notProvided', 'Not provided')) . "\n"
+    . $label('phone', 'Phone') . ': ' . field('phone', $maxFieldLength, $label('notProvided', 'Not provided')) . "\n"
+    . $label('comment', 'Comment') . ': ' . field('comment', $maxFieldLength, $label('noComment', 'No comment')) . "\n"
+    . $label('page', 'Page') . ': ' . field('page', $maxFieldLength, '/');
 
 if ($hasFile) {
-    $text .= "\n\nA file is attached.";
+    $text .= "\n\n" . $label('fileAttached', 'A file is attached.');
 }
 
 /* ---------------------------------------------------------------- dry run */

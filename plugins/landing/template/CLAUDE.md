@@ -23,6 +23,7 @@ npm run check      # pre-launch check of dist/ — AFTER build
 npm run pack       # release/<domain>.zip — the archive for public_html, AFTER check
 npm run env        # .env.<domain> with empty credentials and where to get them
 npm run og         # a simple OG image from the config (only with the client's consent)
+npm run favicon    # favicons from the logo mark — first letter on --accent (if the client has none)
 npm run icons:preview # temp/icons-preview.png — LOOK at every icon at 24px
 npm run test:phone # phone mask: real character-by-character typing
 ```
@@ -323,6 +324,10 @@ its name to `SITE.form.receivers`.
 - `server/form.php` — the only back end. `npm run build` puts it into the
   build (`dist/scripts/`) together with `form.limits.json`.
 
+**The request the business receives** is assembled by `form.php` from
+`SITE.form.notification` (title and field labels) — written in the language
+the business reads, not left in English.
+
 **Limits are never retyped by hand.** The single source is `SITE.form`: the
 browser reads it directly, PHP via `form.limits.json` (`tools/limits.mjs`),
 `.htaccess` via the substitution in `tools/build.mjs`. Messages mentioning the
@@ -401,8 +406,10 @@ something that must not reach the client is left: scaffold placeholder values,
 `data-demo-content`, a missing OG image, a page without `canonical`, broken
 `ld+json`, a duplicate `id`, a broken local link, `robots.txt` without
 `Sitemap:`, missing `form.php` / `form.limits.json` / `.htaccess`, `.env` in
-the build. A warning (not an error) names favicons still identical to the
-scaffold's.
+the build, the scaffold's favicons, a file under `assets/` that nothing refers
+to, a text color below 4.5:1 on its background (computed from
+`src/styles/base/variables.css`), and English Telegram labels
+(`SITE.form.notification`) on a site in another language.
 
 **On the unfilled scaffold it fails on purpose.** Every message names **the
 file, the problem and the fix** — keep that format.

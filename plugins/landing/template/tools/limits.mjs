@@ -26,6 +26,7 @@ export function formLimits() {
 		maxFieldLength: SITE.form.maxFieldLength,
 		telegramTextLimit: SITE.form.telegramTextLimit,
 		telegramCaptionLimit: SITE.form.telegramCaptionLimit,
+		notification: SITE.form.notification,
 	};
 }
 

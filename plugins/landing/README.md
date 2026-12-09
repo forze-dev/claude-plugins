@@ -62,7 +62,7 @@ telemetry. In full:
   approval in Claude Code:
   - `npm ci` downloads the project's pinned dependencies from the npm registry;
   - `npm audit` sends the dependency list to the npm registry's audit service;
-  - the Astro build, `check`, `pack`, `env`, `og` and `icons:preview` scripts
+  - the Astro build, `check`, `pack`, `env`, `og`, `favicon` and `icons:preview` scripts
     run locally and make no network requests;
   - installing Node, PHP or git (only if missing, only after you confirm) uses
     your OS package manager (`winget`, `brew`, `apt`).
