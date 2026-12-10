@@ -20,6 +20,7 @@ import { join, posix } from 'node:path';
 
 import { FAVICON_FILES, isScaffoldFavicon } from './scaffold-favicons.mjs';
 import { TOKENS_FILE, contrast, luminance, parseColor, readTokens, tokenColor } from './tokens.mjs';
+import { faceFor, fontFaces, isSystemFamily, openingFaces, primaryFamily, rootTokens, scriptsFor, weightOf } from '../src/lib/font-faces.js';
 
 const DIST = 'dist';
 
@@ -540,6 +541,53 @@ if (existsSync(TOKENS_FILE)) {
 					`${selector} paints a section on a mid-tone ground (${value}, luminance ${L.toFixed(2)}) — text on it reads muddy, dark or light`,
 					`make the ground dark (≤ ${GROUND_DARK}, light text) or light (≥ ${GROUND_LIGHT}, dark text); keep the mid tone for small areas — a button, a band, a number (docs/design/rules.md §6)`
 				);
+			}
+		}
+	}
+}
+
+/* ------------------------------------------------------------ 7c. fonts */
+
+/**
+ * The faces and weights the design asks for (variables.css) against what
+ * fonts.css really loads. Each failure here is silent in the browser: a face
+ * that isn't loaded or doesn't cover the script falls back to a system font,
+ * a weight the face doesn't have is faked by smearing the glyphs.
+ */
+const FONTS_FILE = 'src/styles/base/fonts.css';
+const FONT_WEIGHTS = {
+	'--font-display': ['--fw-heading-1', '--fw-heading'],
+	'--font-sans': ['--fw-bold', '--fw-strong', '--fw-medium'],
+};
+const fontLang = home.match(/<html[^>]*\slang="([^"]+)"/)?.[1] ?? 'en';
+if (existsSync(TOKENS_FILE) && existsSync(FONTS_FILE)) {
+	const fontTokens = rootTokens(readFileSync(TOKENS_FILE, 'utf8'));
+	const faces = fontFaces(readFileSync(FONTS_FILE, 'utf8'));
+	for (const { token } of openingFaces(fontTokens)) {
+		const family = primaryFamily(fontTokens, token);
+		if (!family || isSystemFamily(family)) continue;
+		const own = faces.filter((face) => face.family === family);
+		if (!own.length) {
+			error(FONTS_FILE, `${token} names "${family}", but no @font-face loads it — the browser shows a system font instead`, `add its @font-face rules and self-hosted woff2 files in public/fonts/, or change ${token} in ${TOKENS_FILE}`);
+			continue;
+		}
+		for (const face of own) {
+			if (face.url && !existsSync(join('public', face.url))) {
+				error(FONTS_FILE, `@font-face "${family}" points to ${face.url}, which is not in public/`, 'put the woff2 file there or fix the url');
+			}
+		}
+		for (const script of scriptsFor(fontLang)) {
+			if (!faceFor(faces, family, script, 400)) {
+				error(FONTS_FILE, `"${family}" (${token}) has no upright face covering ${script} — a site in "${fontLang}" would show it in a system font`, `self-host the ${script} subset of the font, or pick a face that has it (docs/design/rules.md)`);
+			}
+		}
+		for (const weightToken of FONT_WEIGHTS[token]) {
+			const weight = weightOf(fontTokens, weightToken);
+			if (weight === null) continue;
+			const has = own.some((face) => face.style === 'normal' && weight >= face.weight[0] && weight <= face.weight[1]);
+			if (!has) {
+				const loaded = [...new Set(own.filter((f) => f.style === 'normal').map((f) => f.weight.join('–')))].join(', ');
+				error(TOKENS_FILE, `${weightToken} is ${weight}, but "${family}" (${token}) is loaded only in ${loaded} — the browser fakes ${weight}`, `set ${weightToken} to a weight fonts.css loads, or load that weight`);
 			}
 		}
 	}

@@ -20,7 +20,7 @@
 	padding-block: var(--space-5);
 	font-family: var(--font-display);
 	font-size: var(--fz-md);
-	font-weight: 600;
+	font-weight: var(--fw-heading);
 	line-height: var(--lh-snug);
 	color: var(--ink);
 	cursor: pointer;
@@ -51,7 +51,7 @@
 	inset: 50% 0 auto 0;
 	height: 2px;
 	background: var(--accent);
-	border-radius: 2px;
+	border-radius: min(2px, var(--radius-control));
 	transition: transform var(--duration) var(--ease);
 }
 

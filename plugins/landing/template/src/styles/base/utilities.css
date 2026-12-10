@@ -99,7 +99,7 @@
 	background: var(--accent);
 	color: var(--on-accent);
 	border-radius: var(--radius-sm);
-	font-weight: 600;
+	font-weight: var(--fw-strong);
 	text-decoration: none;
 	transform: translateY(-200%);
 	transition: transform var(--duration) var(--ease);

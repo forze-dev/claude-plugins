@@ -44,7 +44,7 @@
 	border-top: 1px solid var(--border);
 	list-style: none;
 	font-size: var(--fz-sm);
-	font-weight: 500;
+	font-weight: var(--fw-medium);
 	color: var(--ink);
 }
 
@@ -58,7 +58,7 @@
 	content: '';
 	width: 6px;
 	height: 6px;
-	border-radius: 50%;
+	border-radius: var(--radius-round);
 	background: var(--accent);
 }
 

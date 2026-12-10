@@ -33,6 +33,6 @@
 	margin-top: auto;
 	padding-top: var(--space-3);
 	font-size: var(--fz-lg);
-	font-weight: 700;
+	font-weight: var(--fw-bold);
 	color: var(--ink) !important;
 }

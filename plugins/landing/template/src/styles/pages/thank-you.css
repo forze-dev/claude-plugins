@@ -31,7 +31,7 @@
 	margin-bottom: var(--space-8);
 	font-family: var(--font-display);
 	font-size: var(--fz-base);
-	font-weight: 700;
+	font-weight: var(--fw-heading);
 	letter-spacing: var(--tracking-display);
 	color: var(--accent);
 	text-decoration: none;
@@ -53,7 +53,7 @@
 	height: 84px;
 	margin-inline: auto;
 	margin-bottom: var(--space-6);
-	border-radius: 50%;
+	border-radius: var(--radius-round);
 	background: var(--accent-tint);
 	color: var(--accent);
 }
@@ -127,13 +127,13 @@
 	left: 0;
 	width: 6px;
 	height: 6px;
-	border-radius: 50%;
+	border-radius: var(--radius-round);
 	background: var(--accent);
 }
 
 .thanks__next a {
 	color: var(--accent);
-	font-weight: 600;
+	font-weight: var(--fw-strong);
 }
 
 .thanks__messengers {

@@ -19,7 +19,7 @@
 
 .form__label {
 	font-size: var(--fz-sm);
-	font-weight: 600;
+	font-weight: var(--fw-strong);
 	color: var(--ink);
 }
 
@@ -60,7 +60,7 @@
 	gap: var(--space-2);
 	padding: var(--space-3) 0;
 	font-size: var(--fz-sm);
-	font-weight: 600;
+	font-weight: var(--fw-strong);
 	color: var(--accent);
 	text-decoration: underline;
 	text-underline-offset: 0.25em;
@@ -89,7 +89,7 @@
 .form__file-name {
 	flex: 1;
 	min-width: 0;
-	font-weight: 600;
+	font-weight: var(--fw-strong);
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -108,7 +108,7 @@
 	flex-shrink: 0;
 	width: 24px;
 	height: 24px;
-	border-radius: 50%;
+	border-radius: var(--radius-round);
 	background: var(--accent);
 	color: var(--on-accent);
 	transition: background-color var(--duration-fast) var(--ease);
@@ -134,7 +134,7 @@
 	padding: var(--space-3) var(--space-4);
 	border-radius: var(--radius-control);
 	font-size: var(--fz-sm);
-	font-weight: 500;
+	font-weight: var(--fw-medium);
 }
 
 .form__message[hidden] {

@@ -42,14 +42,14 @@
 
 .contacts-item__label {
 	font-size: var(--fz-xs);
-	font-weight: 600;
+	font-weight: var(--fw-strong);
 	color: var(--ink-subtle);
 }
 
 .contacts-item a {
 	width: fit-content;
 	font-size: var(--fz-md);
-	font-weight: 600;
+	font-weight: var(--fw-strong);
 	color: var(--ink);
 	text-decoration: none;
 }

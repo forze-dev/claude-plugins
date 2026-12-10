@@ -156,8 +156,9 @@ pieces from three different kits.
 - **Roles, not guesses** (`variables.css`): `--radius-control` (buttons,
   inputs, chips — they stand side by side, so one value), `--radius-surface`
   (panels, cards, the modal, a form panel), `--radius-media` (photos, video;
-  usually = `--radius-surface`, or 0 when full-bleed). Every component uses a
-  role; a raw `border-radius: 6px` in a section is a defect.
+  usually = `--radius-surface`, or 0 when full-bleed), `--radius-round`
+  (list dots, the close button, a badge — 50%, or 0 in a sharp system).
+  Every component uses a role; a raw `border-radius: 6px` in a section is a defect.
 - **Concentric nesting**: something inside a rounded container with padding
   `p` gets radius `max(0, outer − p)` (plus the border width). The same radius
   inside and out makes the gap look pinched at the corners; a bigger inner one

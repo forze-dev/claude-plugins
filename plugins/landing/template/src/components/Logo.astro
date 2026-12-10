@@ -10,6 +10,10 @@
  * `id` must be unique per page (the mask is referenced by id): the header and
  * the footer render the mark on the same page, and `npm run check` fails on
  * duplicate ids.
+ *
+ * The letter is set in the design system's display face and heading weight
+ * (`--font-display`, `--fw-heading`): the mark changes with the system, it
+ * never keeps the scaffold's font.
  */
 import { SITE } from '../site.config.js';
 
@@ -26,9 +30,8 @@ const letter = [...SITE.shortName.trim()][0]?.toUpperCase() ?? '';
 			y="16"
 			text-anchor="middle"
 			dominant-baseline="central"
-			font-family="Onest, system-ui, sans-serif"
-			font-weight="700"
 			font-size="19"
+			style="font-family: var(--font-display, system-ui, sans-serif); font-weight: var(--fw-heading, 700)"
 			fill="black">{letter}</text
 		>
 	</mask>

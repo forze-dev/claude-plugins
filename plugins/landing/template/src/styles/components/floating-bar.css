@@ -63,7 +63,7 @@
 
 .floating-bar__text strong {
 	font-size: var(--fz-xs);
-	font-weight: 600;
+	font-weight: var(--fw-strong);
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;

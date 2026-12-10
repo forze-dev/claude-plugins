@@ -15,7 +15,7 @@
 	border: 1px solid transparent;
 	border-radius: var(--radius-control);
 	font-size: var(--fz-base);
-	font-weight: 600;
+	font-weight: var(--fw-strong);
 	line-height: 1;
 	text-align: center;
 	text-decoration: none;
@@ -78,7 +78,7 @@
  */
 .link {
 	color: var(--accent);
-	font-weight: 600;
+	font-weight: var(--fw-strong);
 	text-decoration: underline;
 }
 

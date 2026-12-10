@@ -341,8 +341,9 @@ the client's text in it. Rules: `docs/design/rules.md` in the project.
    covers the site's script, take the woff2 files (OFL fonts from Google
    Fonts are fine; only the subsets the site needs, e.g. `latin` +
    `cyrillic`), put them with their license in `public/fonts/`, and plan the
-   change of `fonts.css`, `src/lib/fonts.js` (preload) and `--font-sans` /
-   `--font-display` for stage 8 — the same rule the project's `CLAUDE.md`
+   change of `fonts.css`, `--font-sans` / `--font-display` and the weight
+   tokens `--fw-*` (only weights the files have) for stage 8 — the preload
+   follows by itself — the same rule the project's `CLAUDE.md`
    gives in "Fonts".
 
 ### Stage 7. Task file — the checkpoint
@@ -445,8 +446,15 @@ What each stage is about:
   client has one, is its starting point.
 - **Fonts.** The scaffold uses Onest (Latin + Cyrillic). The system's fonts
   replace or join it: `fonts.css` (`@font-face` with `unicode-range` per
-  subset), `src/lib/fonts.js` (preload only the files the first screen uses),
-  `--font-sans` / `--font-display`. A font without the site's script silently
+  subset), `--font-sans` / `--font-display`, and the weights `--fw-heading-1`,
+  `--fw-heading`, `--fw-bold`, `--fw-strong`, `--fw-medium` — each one a
+  weight the files really have (a light display face gets `--fw-heading:
+  400`, not a fake bold). The preload is derived from these
+  (`src/lib/font-faces.js`); `npm run check` fails a face that isn't loaded,
+  misses the script or lacks a weight. The corners follow the system too:
+  `--radius-control`, `--radius-surface`, `--radius-media` and
+  `--radius-round` (dots, the close button, the thank-you badge — 0 in a
+  sharp system). A font without the site's script silently
   falls back to the system font — compare the h1 in a screenshot with the
   font's specimen. Then re-check the scale and the figures (`rules.md` §5):
   a new display face often needs larger h3/labels/menu and lining numerals.

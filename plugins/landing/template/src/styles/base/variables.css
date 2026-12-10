@@ -66,10 +66,24 @@
 	/* ---------------------------------------------------------------
 	 * Typography — one typeface, a 1.25 modular scale.
 	 * If the project needs a separate heading font — change only
-	 * --font-display.
+	 * --font-display. The first family named in --font-sans and
+	 * --font-display is the one preloaded (src/lib/fonts.js reads its
+	 * @font-face rules in fonts.css) and checked for the site's script.
 	 * --------------------------------------------------------------- */
 	--font-sans: 'Onest', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 	--font-display: var(--font-sans);
+
+	/*
+	 * Weights — set by the design system from the weights its fonts really
+	 * have. No component types a number: a light display face (300/400) gets
+	 * --fw-heading: 400 here, not a fake bold from the browser. Each value
+	 * must be a weight fonts.css loads for that face.
+	 */
+	--fw-heading-1: 700;  /* h1 — --font-display */
+	--fw-heading: 600;    /* h2–h4, the logo letter — --font-display */
+	--fw-bold: 700;       /* numbers, the wordmark in the footer, big figures — --font-sans */
+	--fw-strong: 600;     /* buttons, labels, links in text — --font-sans */
+	--fw-medium: 500;     /* menu, secondary emphasis — --font-sans */
 
 	--fz-xs: 0.8125rem;   /* 13px — meta, file size */
 	--fz-sm: 0.875rem;    /* 14px — captions, footer links */
@@ -127,6 +141,9 @@
 	--radius-md: 14px;
 	--radius-lg: 28px;
 	--radius-pill: 999px;
+	/** Small round things: list dots, the close and remove buttons, the
+	    thank-you badge. A sharp system sets 0 — they become squares. */
+	--radius-round: 50%;
 
 	/** Buttons, inputs, chips, small controls — they sit side by side, so one value. */
 	--radius-control: 12px;

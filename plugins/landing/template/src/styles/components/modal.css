@@ -50,7 +50,7 @@
 	justify-content: center;
 	width: 40px;
 	height: 40px;
-	border-radius: 50%;
+	border-radius: var(--radius-round);
 	color: var(--ink-muted);
 	transition: background-color var(--duration-fast) var(--ease),
 		color var(--duration-fast) var(--ease);
@@ -87,7 +87,7 @@
 
 .modal__contacts a {
 	color: var(--accent);
-	font-weight: 600;
+	font-weight: var(--fw-strong);
 	text-decoration: none;
 }
 

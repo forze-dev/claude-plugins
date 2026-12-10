@@ -42,6 +42,10 @@ tables below.
 | body | | | | |
 | small / label | | | | |
 
+Weights — only ones the files have (`npm run check` fails a faked one):
+`--fw-heading-1` = …, `--fw-heading` = … (display face); `--fw-bold` = …,
+`--fw-strong` = …, `--fw-medium` = … (text face).
+
 Numerals: lining / old-style, tabular where prices align.
 
 ### Color
@@ -61,7 +65,8 @@ none), how photos are cropped.
 
 **Corners** (rules §4 "Corners"): the language — sharp / soft / round — and
 the three roles: `--radius-control` = …, `--radius-surface` = …,
-`--radius-media` = …; how nested elements follow (`outer − padding`); the one
+`--radius-media` = …, `--radius-round` = … (dots, the close button, badges;
+0 in a sharp system); how nested elements follow (`outer − padding`); the one
 exception, if any.
 
 ## 4. Components

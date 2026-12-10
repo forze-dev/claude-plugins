@@ -82,7 +82,10 @@ meaningful Latin names before they move.
 
 **Icons:** brand icons (WhatsApp, Telegram, Viber, Instagram…) come only from
 Simple Icons (CC0), interface icons from one open set (Lucide, Tabler,
-Phosphor, Heroicons) — downloaded SVG, never drawn by hand. An icon that is a
+Phosphor, Heroicons) — downloaded SVG, never drawn by hand. The scaffold
+ships Lucide (`phone`, `email`, `pin`, `clock`, `attach`, `attached-file` in
+`public/assets/icons/`, the close and check marks inline); a system that picks
+another set replaces them under the same file names. An icon that is a
 link (messengers, socials) is the icon alone at `--icon-size` (36–40px) with
 the `icon-link` class — no circle, background, padding or border around it
 (`docs/design/rules.md` §8). After adding or changing any icon,
@@ -335,13 +338,21 @@ The route, sitemap entry and canonical appear on their own.
 
 ## Fonts
 
-Onest, self-hosted in `public/fonts/`, covers Latin and Cyrillic. Which ranges
-are preloaded depends on `SITE.lang` (`src/lib/fonts.js`). The design system
-usually adds a display face (`--font-display`) or replaces Onest. Switching
-fonts: the new one must cover the site language's script — a font without it
-falls back to the system font silently, and a screenshot shows it. Self-host
-the woff2 subsets with their license next to them; update `fonts.css`,
-`src/lib/fonts.js` and `--font-sans` / `--font-display` together.
+The scaffold ships Onest, self-hosted in `public/fonts/` (Latin and
+Cyrillic). The design system usually adds a display face (`--font-display`)
+or replaces Onest. Nothing else names a font: the components use
+`--font-sans` / `--font-display` and the weight tokens (`--fw-heading-1`,
+`--fw-heading`, `--fw-bold`, `--fw-strong`, `--fw-medium` in
+`variables.css`); the logo letter takes the display face too.
+
+Switching fonts: self-host the woff2 subsets with their license next to
+them, write their `@font-face` rules in `fonts.css`, set `--font-sans` /
+`--font-display` and the `--fw-*` weights to weights the files have. The
+preload follows by itself — `src/lib/font-faces.js` reads both CSS files
+(the body face at 400 and the h1 face, one file per script of `SITE.lang`).
+`npm run check` fails a face with no `@font-face`, a missing file, a face
+that doesn't cover the site's script and a weight the face doesn't have —
+all of which the browser hides by falling back or faking bold.
 
 ## Logo
 
@@ -521,7 +532,8 @@ an unknown or impossible `SITE.form.receivers` setup, broken
 `ld+json`, a duplicate `id`, a broken local link, `robots.txt` without
 `Sitemap:`, missing `form.php` / `receivers.php` / `form.limits.json` / `.htaccess`, `.env` in
 the build, the scaffold's favicons, a file under `assets/` that nothing refers
-to, a `<details>` without `data-accordion`, a text color below 4.5:1 on its
+to, a `<details>` without `data-accordion`, a font face that is not loaded,
+misses the site's script or lacks a `--fw-*` weight, a text color below 4.5:1 on its
 background (computed from `src/styles/base/variables.css`), and English
 Telegram labels
 (`SITE.form.notification`) on a site in another language.

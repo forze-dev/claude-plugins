@@ -17,8 +17,10 @@
  * Onest has no italic; the browser synthesizes one where it's ever needed.
  *
  * Updating the font is manual, with the files committed: rule 4 allows no
- * network requests during the build. Changing the font — change
- * `src/lib/fonts.js` (preload) and `--font-sans` in variables.css too.
+ * network requests during the build. Changing the font — write its
+ * @font-face rules here and set `--font-sans` / `--font-display` and the
+ * `--fw-*` weights in variables.css. The preload is derived from these two
+ * files (src/lib/font-faces.js), and `npm run check` checks them.
  */
 
 /* cyrillic-ext */
