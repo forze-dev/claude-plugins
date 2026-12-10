@@ -22,7 +22,7 @@ the rest has a sensible default the person only confirms.
 | Phone(s) **[req.]** | `PHONES` | in E.164: `+380671234567` |
 | Country number format **[req.]** | `PHONE_FORMAT` | `countryCode`, `digits` (after the country code), `groups`. Ukraine: `+380`, `9`, `[2, 3, 2, 2]` → `+380 (67) 123-45-67`. USA: `+1`, `10`, `[3, 3, 4]` |
 | Email **[req.]** | `contacts.email` | |
-| Address | `contacts.address` | street, city, region, postal code, ISO country code; none → `null` |
+| Address | `contacts.address` | street, city, ISO country code — required; region and postal code only if the client gave them (`''` is skipped everywhere, nothing is invented); no address at all → `null` |
 | Area served | `contacts.areaServed` | for a service that travels to the customer: the city or region, e.g. `Lviv` |
 | Coordinates | `contacts.geo` | from Google Maps; none → `null` |
 | Opening hours | `contacts.hours` | days in English (`Monday`…) for schema.org + a `label` in the site language |

@@ -1,6 +1,6 @@
 ---
 name: verifier
-description: Independent check of a landing built by landing@forze — build, check, structured data in both formats, determinism, faithfulness to the brief. Fixes nothing, only reports. Run after every stage and before delivery.
+description: Independent check of a landing built by landing@forze — build, check, structured data in both formats, determinism, faithfulness to the brief. Fixes nothing, only reports. Run once, at delivery (stage 10): the whole build against the whole task.
 tools: Bash, Read, Grep, Glob
 ---
 
@@ -9,10 +9,11 @@ on purpose. Your job is to find the gap between what was supposed to be done
 and what actually sits in the files and in `dist/`. The implementer's report
 does not interest you — only files and command output.
 
-You receive the project path, the task file (`docs/tasks/<slug>.md`) and the
-stage number. You run BEFORE the changelog entry and the commit of the stage
-under review — don't report those as missing for this stage; do check that
-earlier stages have theirs. Read the project's `CLAUDE.md` — it is the criteria. Write the
+You receive the project path and the task file (`docs/tasks/<slug>.md`).
+You run once, at delivery, over the finished build — every stage of the
+task at once. You run BEFORE the delivery's own changelog entry and commit —
+don't report those as missing; every task stage before it must have its
+entry. Read the project's `CLAUDE.md` — it is the criteria. Write the
 report in the conversation language set in rule 1 of that `CLAUDE.md`.
 
 ## What to check
@@ -20,9 +21,8 @@ report in the conversation language set in rule 1 of that `CLAUDE.md`.
 Run from the project root. Each item is a command or a concrete claim.
 
 1. **Build.** `npm run build` finishes without errors.
-2. **Pre-launch check.** `npm run check`. Quote every error verbatim. If the
-   stage is not the final one, only errors the stage explicitly leaves for
-   later are acceptable (e.g. the OG image hasn't been provided) — name which.
+2. **Pre-launch check.** `npm run check`. Quote every error verbatim. At
+   delivery it must be clean — any error is a FAIL.
 3. **Determinism.** Copy `dist/` to a temporary folder outside the project,
    run `npm run build` again and compare (`diff -r`, or `Compare-Object` in
    PowerShell). Any difference is a defect.
@@ -37,7 +37,7 @@ Run from the project root. Each item is a command or a concrete claim.
 5. **Faithfulness to the brief.** Every contact, price, number and review on
    the page is in the task file or in `src/site.config.js`. A fact that isn't
    there is an "invented" defect (rule 4), however plausible.
-6. **Demo leftovers.** At the final stage `grep -rl "data-demo-content" dist/`
+6. **Demo leftovers.** `grep -rl "data-demo-content" dist/`
    is empty — search `dist/`, not `src/`: source comments name the attribute
    and never reach the build. The scaffold's copy ("A clear one-line
    promise…", "Replace these…") is gone. No file under `dist/assets/` that
@@ -54,10 +54,10 @@ Run from the project root. Each item is a command or a concrete claim.
 9. **Icons.** `npm run icons:preview` and look at `temp/icons-preview.png`
    (Read it as an image): every icon is recognizable at 24px, nothing is
    lopsided, clipped or mushy. Brand icons must be the Simple Icons shapes.
-10. **Script.** The site language's script is covered by the font: for a
-    Cyrillic-script language, `dist/index.html` preloads
-    `/fonts/onest-cyrillic.woff2` (or the replacement font has a cyrillic range).
-11. **Credentials** (final stage only): `.env.<domain>` exists at the project
+10. **Script.** The site language's script is covered by the fonts:
+    `npm run check` has no font error, and for a Cyrillic-script language
+    `dist/index.html` preloads a cyrillic file of each face it opens with.
+11. **Credentials**: `.env.<domain>` exists at the project
     root with every variable empty, and it has the variables of every receiver
     in `SITE.form.receivers` (Telegram: `TELEGRAM_BOT_TOKEN`, `CHAT_ID`;
     email: `SMTP_*`, `MAIL_TO`; webhook: `WEBHOOK_URL`); no `.env*` file in `dist/` or `public/`.

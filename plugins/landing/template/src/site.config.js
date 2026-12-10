@@ -121,6 +121,7 @@ export const SITE = {
 		address: {
 			street: '350 Fifth Avenue',
 			locality: 'New York',
+			/** Optional, like postalCode: `''` if the client didn't give it — skipped everywhere, never invented. */
 			region: 'NY',
 			postalCode: '10118',
 			/** ISO 3166-1 alpha-2 — this goes into the structured data. */

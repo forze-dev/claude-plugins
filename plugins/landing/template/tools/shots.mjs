@@ -38,11 +38,10 @@
  * Needs Chrome, Edge or Chromium installed. Another path: CHROME_PATH=… npm run shots.
  * Nothing is sent anywhere; for dist/ the pages are served from this machine.
  */
-import { spawn, execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
-import { createServer } from 'node:http';
-import { tmpdir } from 'node:os';
-import { extname, join, resolve } from 'node:path';
+import { existsSync, mkdirSync, rmSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+
+import { findBrowser, launch, listen, serveDir, sleep } from './browser.mjs';
 
 const args = process.argv.slice(2);
 const option = (name) => {
@@ -79,8 +78,6 @@ if (!browser) {
 	process.exit(1);
 }
 
-const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
-
 // --- the site to capture -----------------------------------------------------
 
 let server;
@@ -90,42 +87,27 @@ if (!target) {
 		console.error('dist/index.html not found. Run `npm run build` first.');
 		process.exit(1);
 	}
-	server = serveDist(resolve('dist'));
-	await new Promise((done) => server.listen(0, '127.0.0.1', done));
-	target = `http://127.0.0.1:${server.address().port}/`;
+	server = serveDir(resolve('dist'));
+	target = `${await listen(server)}/`;
 }
 
 // --- the browser ---------------------------------------------------------------
 
-const profile = mkdtempSync(join(tmpdir(), 'forze-shots-'));
-const chrome = spawn(browser, [
-	'--headless=new',
-	'--remote-debugging-port=0',
-	`--user-data-dir=${profile}`,
-	'--hide-scrollbars',
-	'--no-first-run',
-	'--no-default-browser-check',
-	'--mute-audio',
-	'about:blank',
-], { stdio: 'ignore' });
-
 let exitCode = 0;
+let cdp;
 try {
-	const cdp = await connect(profile);
+	cdp = await launch(browser);
 	if (existsSync(out)) {
 		for (const device of DEVICES) rmSync(join(out, device.dir), { recursive: true, force: true });
 	}
 	for (const device of DEVICES) await captureDevice(cdp, device);
-	cdp.close();
 	console.log(`\nDone: ${out}\nNow LOOK at every file — pc and phone.`);
 } catch (error) {
 	console.error(`Screenshots failed: ${error.message}`);
 	exitCode = 1;
 } finally {
-	chrome.kill();
+	await cdp?.close();
 	server?.close();
-	await sleep(300);
-	rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 }
 process.exit(exitCode);
 
@@ -175,6 +157,14 @@ async function captureDevice(cdp, { dir, width, height, scale, mobile }) {
 		if (problem) console.log(`REJECT: ${problem} — don't use ${url} as a reference`);
 		await evaluate('scrollTo(0, 0); true');
 		await sleep(firstWait);
+	}
+
+	if (!url) {
+		await evaluate('scrollTo(0, 0); true');
+		const edge = await evaluate(`(${firstScreenEdge.toString()})()`);
+		if (edge && Math.abs(edge.logo - edge.content) > 4) {
+			console.log(`WARN: ${dir} — the header logo starts at ${edge.logo}px, the first screen's text at ${edge.content}px. One left edge for both (rules.md §3): put the section's content in .container, the header's box, or move both`);
+		}
 	}
 
 	const sections = (await evaluate(`(${findSections.toString()})(${height})`)).slice(0, max);
@@ -326,111 +316,24 @@ function findSections(screen) {
 		.sort((a, b) => a.top - b.top);
 }
 
-// --- plumbing ------------------------------------------------------------------
-
-async function connect(profileDir) {
-	// Chrome writes the port it picked into DevToolsActivePort.
-	const portFile = join(profileDir, 'DevToolsActivePort');
-	let port;
-	for (let i = 0; i < 100 && !port; i++) {
-		await sleep(100);
-		if (existsSync(portFile)) port = readFileSync(portFile, 'utf8').split('\n')[0].trim();
-	}
-	if (!port) throw new Error(`the browser did not start (${browser})`);
-
-	let page;
-	for (let i = 0; i < 50 && !page; i++) {
-		try {
-			page = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === 'page');
-		} catch {}
-		if (!page) await sleep(100);
-	}
-	if (!page) throw new Error('no page target in the browser');
-
-	const ws = new WebSocket(page.webSocketDebuggerUrl);
-	await new Promise((done, fail) => {
-		ws.onopen = done;
-		ws.onerror = () => fail(new Error('cannot connect to the browser'));
-	});
-	let id = 0;
-	const pending = new Map();
-	const waiters = [];
-	ws.onmessage = (event) => {
-		const message = JSON.parse(event.data);
-		if (message.id && pending.has(message.id)) {
-			pending.get(message.id)(message);
-			pending.delete(message.id);
-		}
-		if (message.method) for (const waiter of waiters.filter((w) => w.method === message.method)) waiter.resolve(message);
-	};
-	const send = (method, params = {}) =>
-		new Promise((done, fail) => {
-			const n = ++id;
-			pending.set(n, (message) => (message.error ? fail(new Error(`${method}: ${message.error.message}`)) : done(message.result)));
-			ws.send(JSON.stringify({ id: n, method, params }));
-		});
-	const once = (method, ms) => Promise.race([new Promise((done) => waiters.push({ method, resolve: done })), sleep(ms)]);
-	const evaluate = async (expression, ms = 20000) => {
-		const result = await Promise.race([
-			send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }),
-			sleep(ms).then(() => null),
-		]);
-		return result?.result?.value;
-	};
-	await send('Page.enable');
-	await send('Runtime.enable');
-	return { send, evaluate, once, close: () => ws.close() };
+/**
+ * Runs in the page. The left edge of the header logo and of the first
+ * screen's text — they should be one line: a logo 30px off the h1 reads as a
+ * mistake, not a choice. Only text that is visible in the first screen and
+ * starts on it counts (an element running off the left edge is decoration).
+ */
+function firstScreenEdge() {
+	const logo = document.querySelector('.header__logo');
+	const main = document.querySelector('main');
+	const first = main && [...main.children].find((e) => e.getBoundingClientRect().height > 0);
+	if (!logo || !first) return null;
+	const lefts = [...first.querySelectorAll('h1, h2, p, a, li, dt, dd')]
+		.filter((e) => {
+			const r = e.getBoundingClientRect();
+			const style = getComputedStyle(e);
+			return r.width > 0 && r.height > 0 && r.left >= 0 && r.top < innerHeight && style.visibility !== 'hidden' && e.textContent.trim();
+		})
+		.map((e) => e.getBoundingClientRect().left);
+	if (!lefts.length) return null;
+	return { logo: Math.round(logo.getBoundingClientRect().left), content: Math.round(Math.min(...lefts)) };
 }
-
-function findBrowser() {
-	if (process.env.CHROME_PATH) return existsSync(process.env.CHROME_PATH) ? process.env.CHROME_PATH : null;
-	const local = process.env.LOCALAPPDATA ?? '';
-	const candidates = {
-		win32: [
-			'C:/Program Files/Google/Chrome/Application/chrome.exe',
-			'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
-			join(local, 'Google/Chrome/Application/chrome.exe'),
-			'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
-			'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
-		],
-		darwin: [
-			'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-			'/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
-			'/Applications/Chromium.app/Contents/MacOS/Chromium',
-		],
-	}[process.platform];
-	if (candidates) return candidates.find((path) => existsSync(path)) ?? null;
-	for (const name of ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'microsoft-edge']) {
-		try {
-			return execFileSync('which', [name], { encoding: 'utf8' }).trim() || null;
-		} catch {}
-	}
-	return null;
-}
-
-/** A minimal static server for dist/: clean URLs as on the hosting (/privacy-policy → .html). */
-function serveDist(root) {
-	const types = {
-		'.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json',
-		'.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp',
-		'.avif': 'image/avif', '.gif': 'image/gif', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff',
-		'.mp4': 'video/mp4', '.webm': 'video/webm', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain', '.xml': 'application/xml',
-	};
-	return createServer((request, response) => {
-		let path = decodeURIComponent(new URL(request.url, 'http://x').pathname);
-		if (path.endsWith('/')) path += 'index.html';
-		let file = join(root, path);
-		if (!file.startsWith(root)) {
-			response.writeHead(403).end();
-			return;
-		}
-		if (!existsSync(file) && existsSync(`${file}.html`)) file = `${file}.html`;
-		if (!existsSync(file) || statSync(file).isDirectory()) {
-			response.writeHead(404).end();
-			return;
-		}
-		response.writeHead(200, { 'Content-Type': types[extname(file).toLowerCase()] ?? 'application/octet-stream' });
-		response.end(readFileSync(file));
-	});
-}
-

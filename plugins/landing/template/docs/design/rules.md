@@ -70,7 +70,10 @@ own. "Clean and correct" is not the bar.
 - **The header is part of it.** Use the overlay header (Base layout
   `headerOverlay`, `--header-over-ink`): transparent over the first screen,
   solid once the page scrolls. The first screen keeps the top calm or adds a
-  scrim so the header reads.
+  scrim so the header reads. **One left edge:** the logo in the header and
+  the first screen's text start on the same line — put the section's content
+  in `.container`, the header's box (a wider frame: `--container` changes
+  both). `npm run shots` measures it and warns.
 - **One dominant image or field.** Either a full-bleed photo (or video)
   that carries the mood, or a strong field (color, light, texture) with one
   cut-out subject standing on it. The photo is chosen for this job: high
@@ -99,7 +102,11 @@ own. "Clean and correct" is not the bar.
   set as display, not as a heading: roughly 7–14 vw on a desktop, tight
   leading, a few words per line. Type and image interact — over the photo,
   layered with the subject, a contrasting word in a second style or color —
-  never in a separate box.
+  never in a separate box. That word must still read on the photo under it:
+  a dark accent on warm clay, or a mid-tone on a mid-tone photo, sinks.
+  Take a light tint of the accent, keep it in the h1's color with only the
+  style changed (italic), or move the scrim under it — check it on the
+  phone crop too, where the photo behind it is different.
 - **Everything else goes to the edges.** The lead (one or two short lines),
   the main action, and proof from the brief — numbers, a short list, small
   photos, a play button for a real video — are placed at the corners and the
@@ -107,7 +114,11 @@ own. "Clean and correct" is not the bar.
   ~25 words of body text on the first screen.
 - **Phone: designed, not shrunk.** Still full screen (`100svh`), a crop chosen
   for portrait (`<picture>` or `object-position`), the h1 still huge
-  (≥ 13 vw), the action reachable by the thumb.
+  (≥ 13 vw), the action reachable by the thumb. The phone image must be
+  **sharp at 2×**: its source region is at least 800 × 1700 px of the
+  original. A portrait cut from the middle of a landscape shot is often
+  smaller than that and comes out soft — then take a portrait original (or
+  a sharper, tighter region of it); never upscale.
 - **Performance:** the first-screen image is the LCP — `fetchpriority="high"`,
   no `loading="lazy"`, WebP, a phone-size source.
 
@@ -225,6 +236,10 @@ pieces from three different kits.
   conversion script, recorded in `media-sources.md`); never a filter,
   overlay or tint that changes what the photo shows, and never on the first
   screen's photo (§3) — that one is chosen bright and right as it is.
+- **Every photo has light in it**, not only the first screen's: a dim,
+  flat or greyish shot in a wide band (a studio, a workshop) reads as a
+  hole in the page. Same test as §3 — would it hold bare, as a poster? If
+  not, choose another.
 - **Crop with intent**: never cut a face at the eyes or chin; check both
   widths.
 - **Weight**: WebP, ≤ 250 KB full width, ≤ 120 KB tile; `width`/`height` set;

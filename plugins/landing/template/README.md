@@ -32,7 +32,7 @@ form replies with an explanation.
 | `npm run check` | Check the built site before delivery |
 | `npm run pack` | `release/<domain>.zip` — the same files as `dist/`, zipped |
 | `npm run env` | `.env.<domain>` — empty credentials with notes on where to get them |
-| `npm run og` | A simple OG image from the config (only if the client has none) |
+| `npm run og` | An OG image in the design system's fonts and colors, optionally over a photo (`-- --photo assets/images/<file>.webp`); only if the client has none |
 | `npm run favicon` | Favicons from the logo mark (only if the client has none) |
 | `npm run icons:preview` | `temp/icons-preview.png` — check icons by eye |
 | `npm run shots` | `temp/shots/` — one screenshot per section, desktop and phone (after build); `-- --url <site>` for a reference |

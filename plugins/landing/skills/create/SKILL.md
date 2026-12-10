@@ -225,8 +225,11 @@ you updated.
    favicons — in `public/`; OG 1200×630 — `public/assets/seo/og.jpg`.
    For compression use `sharp`: Astro already installs it, nothing needs
    downloading. No OG image from the client — with the person's consent,
-   `npm run og` makes a simple one from the name, description and accent
-   color; look at the result before committing it. No favicons from the
+   `npm run og` makes one in the design system's own faces and colors —
+   the name and description on the accent, or over the first screen's
+   photo with `npm run og -- --photo assets/images/<file>.webp` (better:
+   it is the site's own look); run it once the fonts and photos are in
+   (stage 8) and look at the result before committing it. No favicons from the
    client — `npm run favicon` makes the set from the logo mark (first letter
    of `shortName` on the accent); run it after the palette is set (stage 8)
    and look at the 32px and 180px files. The scaffold's own favicons never
@@ -384,15 +387,7 @@ Task stages one by one, **sequentially**. After each:
 
 1. `npm run build`; `npm run check` — only errors the stage explicitly leaves
    for later are acceptable;
-2. a check by the **`landing:verifier`** agent — give it the project path,
-   the task file and the stage number; it changes nothing, it only reports.
-   It runs **before** this stage's changelog entry and commit, so it does not
-   expect them yet — but it does expect every **earlier** stage's entry:
-   write each stage's entry right after its check (step 4), never several at
-   the end.
-   Fix its `FAIL`s before moving on. Verify fixes against the files, not
-   against your own account of them;
-3. **after any stage that changes how the page looks** (config and tokens,
+2. **after any stage that changes how the page looks** (config and tokens,
    the landing): `npm run shots` and **open every screenshot yourself**,
    desktop and phone; then the **`landing:design-critic`** agent with the
    project path. Fix its `FAIL`s, take the screenshots again and **run the
@@ -403,7 +398,13 @@ Task stages one by one, **sequentially**. After each:
    tokens stage, before the landing is built), only look at the shots
    yourself — for the fonts, colours and icons that stage set; the critic
    judges the page against the system and starts with the landing stage.
-4. a changelog entry (rule 3), a commit if git is available.
+3. a changelog entry (rule 3), a commit if git is available — right after
+   the stage, never several at the end: the verifier at delivery expects
+   every stage's entry.
+
+The independent **`landing:verifier`** runs **once, at delivery** (stage 10),
+over the whole build — not after every stage: each stage already ends with
+`build` + `check`, and the look with the critic.
 
 What each stage is about:
 
@@ -552,6 +553,13 @@ get each one. It writes the variables of exactly the receivers in
 three must already be in `server/receivers.php` and `tools/env.mjs`
 (stage-8 work, from its documentation).
 Never fill in values yourself and never ask for them in the chat.
+
+Then the **`landing:verifier`** agent — the project path and the task file;
+it changes nothing, it only reports, over the whole build and every task
+stage. It runs before the delivery's changelog entry and commit. Fix its
+`FAIL`s, verify the fixes against the files (not against your own account of
+them), and **run it again** until it passes — the delivery isn't done on a
+failed verifier.
 
 The build in `dist/` stays in place: it is exactly what goes to the hosting.
 

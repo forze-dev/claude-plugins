@@ -1,6 +1,6 @@
 # forze — Claude Code plugins for client websites
 
-![landing version](https://img.shields.io/badge/landing-0.5.2-1f6feb)
+![landing version](https://img.shields.io/badge/landing-0.5.3-1f6feb)
 ![license](https://img.shields.io/badge/license-MIT-green)
 ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757)
 
@@ -69,9 +69,9 @@ cPanel**. Not for Vercel/Netlify, not for shops or blogs.
 | 5 | Brief | Questions **only** about what is missing or conflicting |
 | 6 | Design system | One system distilled from the research — **you approve it** |
 | 7 | Task file | Page structure, design and every fact in one file — **you approve it**. Nothing is built before this point |
-| 8 | Build | Stage by stage; each is checked by an independent verifier agent, the look by the design critic |
+| 8 | Build | Stage by stage, each ending with build + check; the look by the design critic |
 | 9 | Revisions | You review on a phone and a computer; changes are applied and re-checked |
-| 10 | Delivery | Final audit, build, pre-launch check, deterministic zip, credentials file and upload instructions |
+| 10 | Delivery | Final audit, build, pre-launch check, deterministic zip, credentials file, one independent verifier pass over the whole build, upload instructions |
 
 Guarantees that hold at every stage:
 

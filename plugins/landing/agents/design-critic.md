@@ -35,7 +35,12 @@ Two things about these screenshots, so you don't report false defects:
   check motion in the code instead (item 10);
 - a sticky element is shown at the top of its track: the empty band under a
   sticky photo is scroll room. Check the CSS (`position: sticky`) before
-  calling it a hole.
+  calling it a hole. A full-page capture of a sticky element that swaps
+  images on scroll can also show two of them cut together with a seam —
+  that is the capture, not the page; judge the images and the CSS instead;
+- `npm run shots` prints `WARN:` lines (a murky first screen, a header logo
+  off the first screen's left edge) — every one is a finding for you: report
+  it as FAIL unless the system explains it.
 
 Never start `npm run dev` or `npm run preview`: `npm run shots` serves
 `dist/` itself and stops its server. Leave no process running.

@@ -124,7 +124,7 @@ until then. An agent that hits such an item stops and asks — it doesn't guess.
 
 For the whole task, not a stage:
 
-- [ ] every stage verified
+- [ ] the verifier passed at delivery (once, over the whole build)
 - [ ] `npm run build` is clean
 - [ ] a changelog entry exists for every stage
 - [ ] this file moved to `docs/archive/` with a note at the top

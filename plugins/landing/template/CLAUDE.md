@@ -23,7 +23,7 @@ npm run preview    # serves dist/ (no PHP, no .htaccess)
 npm run check      # pre-launch check of dist/ — AFTER build
 npm run pack       # release/<domain>.zip — the archive for public_html, AFTER check
 npm run env        # .env.<domain> with empty credentials and where to get them
-npm run og         # a simple OG image from the config (only with the client's consent)
+npm run og         # OG image in the system's fonts/colors; -- --photo assets/images/<f>.webp over a photo (client's consent)
 npm run favicon    # favicons from the logo mark — first letter on --accent (if the client has none)
 npm run icons:preview # temp/icons-preview.png — LOOK at every icon at 24px
 npm run shots      # temp/shots/ — one screenshot per section, desktop + phone, AFTER build; LOOK at all

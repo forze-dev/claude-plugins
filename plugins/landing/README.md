@@ -48,9 +48,9 @@ Then, in a new empty folder: `claude`, then `/landing:create`.
 `/landing:create` runs ten stages: environment check → project scaffold →
 dependency audit → client materials (design research starts in the
 background) → brief (only the gaps) → one design system distilled from 8–10
-reference sites researched for this client, which you approve → a task file you approve → build, stage by stage, each
-checked by a read-only verifier agent and, for the look, by a design critic
-working from section-by-section screenshots → your revisions → delivery. It never invents facts: a phone number, price or
+reference sites researched for this client, which you approve → a task file you approve → build, stage by stage, the look
+checked by a design critic working from section-by-section screenshots →
+your revisions → delivery, checked as a whole by a read-only verifier agent. It never invents facts: a phone number, price or
 review that isn't in the materials is asked for, not guessed.
 
 ## Requirements
