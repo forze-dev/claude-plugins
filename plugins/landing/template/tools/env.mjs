@@ -4,13 +4,14 @@
  * Writes `.env.<domain>` (e.g. `.env.promo.abect.com`) at the project root,
  * with every variable the back end reads left EMPTY and a note on where to get
  * each value. The developer fills it in and uploads it to the `secrets/` folder
- * one level above public_html — never into public_html, never into dist/.
+ * /home/<user>/secrets/, next to public_html — never into public_html, never into dist/.
  *
  * Never overwrites an existing file: it may already hold real credentials.
  *
- * Adding a lead receiver (email/SMTP, a CRM, a webhook) means adding its
- * variables to RECEIVERS below and reading them in server/form.php — both from
- * the receiver's current documentation, never from memory.
+ * Only the receivers in `SITE.form.receivers` get their variables. Adding a
+ * new receiver (a CRM's own API…) means adding its variables to RECEIVERS
+ * below and its delivery to server/receivers.php — both from the receiver's
+ * current documentation, never from memory.
  */
 
 import { existsSync, writeFileSync } from 'node:fs';
@@ -34,6 +35,41 @@ const RECEIVERS = {
 				'Open https://api.telegram.org/bot<YOUR_BOT_TOKEN>/getUpdates and copy "chat":{"id":…}.',
 				'Group ids start with -100. Empty getUpdates → BotFather → /setprivacy → Disable.',
 			],
+		},
+	],
+	email: [
+		{
+			name: 'SMTP_HOST',
+			how: [
+				'Email — requests arrive as letters, sent from a mailbox of this domain.',
+				'cPanel → Email Accounts → create a mailbox (e.g. site@<domain>) → Connect Devices:',
+				'"Outgoing Server" is the host, usually mail.<domain>.',
+			],
+		},
+		{ name: 'SMTP_PORT', how: ['From the same page: 465 (SSL) — the usual one; 587 for STARTTLS. Empty — 465.'] },
+		{ name: 'SMTP_SECURE', how: ['ssl for port 465, tls for 587. Empty — chosen from the port.'] },
+		{ name: 'SMTP_USER', how: ['The full mailbox address, e.g. site@<domain>. Letters are sent from it.'] },
+		{ name: 'SMTP_PASS', how: ["The mailbox's password."] },
+		{
+			name: 'MAIL_TO',
+			how: [
+				'Where requests go: one address or several, comma-separated.',
+				'cPanel → Email Deliverability must show the domain as valid (SPF, DKIM), or letters land in spam.',
+			],
+		},
+	],
+	webhook: [
+		{
+			name: 'WEBHOOK_URL',
+			how: [
+				'Webhook — every request is POSTed as JSON to this https:// address:',
+				'Make (Webhooks → Custom webhook), n8n (Webhook node), Zapier (Catch Hook),',
+				'Google Sheets (an Apps Script web app) or a CRM that accepts incoming webhooks.',
+			],
+		},
+		{
+			name: 'WEBHOOK_SECRET',
+			how: ['Optional. Sent as the X-Webhook-Secret header, so the receiver can check the request is ours.'],
 		},
 	],
 };
@@ -68,10 +104,10 @@ const lines = [
 
 for (const id of receivers) {
 	for (const variable of RECEIVERS[id]) {
-		lines.push(...variable.how.map((line) => `# ${line}`), `${variable.name}=`, '');
+		lines.push(...variable.how.map((line) => `# ${line.replaceAll('<domain>', host)}`), `${variable.name}=`, '');
 	}
 }
 
 writeFileSync(file, lines.join('\n'));
 console.log(`\nCreated ${file} with empty values.`);
-console.log(`  Fill it in and upload it to /home/<user>/secrets/ on the hosting — one level above public_html.`);
+console.log(`  Fill it in and upload it to /home/<user>/secrets/ on the hosting — a folder next to public_html.`);

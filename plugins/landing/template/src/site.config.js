@@ -236,19 +236,31 @@ export const SITE = {
 		/** Phone mask. The format lives in `PHONE_FORMAT` at the top of the file. */
 		phone: {
 			...PHONE_FORMAT,
-			/** Optional. Defaults to the first number in contacts.phones. */
+			/** Optional. Defaults to the shape of a number from the format: `+1 (___) ___-____`. */
 			placeholder: null,
 		},
 		successUrl: '/thank-you',
 		/**
-		 * Where requests go. `telegram` is built into server/form.php. Another
-		 * receiver means: its code in form.php and its variables in tools/env.mjs,
-		 * both from its current documentation.
+		 * Where requests go — any combination of the built-in receivers
+		 * (server/receivers.php):
+		 *
+		 *   'telegram' — a message (with the file) in a Telegram chat;
+		 *   'email'    — an email (with the file) through the SMTP of a mailbox,
+		 *                usually the domain's own on the same cPanel;
+		 *   'webhook'  — a JSON POST to a URL: Make, n8n, Zapier, Google Sheets,
+		 *                a CRM. Carries the file's name, not the file.
+		 *
+		 * A request counts as sent when at least one receiver took it, so two
+		 * receivers (e.g. ['telegram', 'email']) keep leads coming when one is
+		 * down. `npm run env` writes the variables each one needs. Another
+		 * receiver means its code in server/receivers.php and its variables in
+		 * tools/env.mjs, both from its current documentation.
 		 */
 		receivers: ['telegram'],
 		/**
-		 * The request message the business receives (Telegram), assembled by
-		 * server/form.php. Write it in the language the business reads —
+		 * The request message the business receives (Telegram, email, webhook),
+		 * assembled by server/form.php; the email subject is `title` + the
+		 * visitor's name. Write it in the language the business reads —
 		 * usually the site language; `npm run check` fails on a non-English
 		 * site while these are still the English defaults.
 		 */

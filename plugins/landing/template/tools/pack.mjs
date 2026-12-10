@@ -102,4 +102,4 @@ writeFileSync(target, Buffer.concat([...locals, ...centrals, end]));
 
 console.log(`\nArchive ready: ${target} (${files.length} files)`);
 console.log(`  Extract its CONTENTS into public_html — without an intermediate folder.`);
-console.log(`  .env is not in the archive and must not be: put it one level above public_html.`);
+console.log(`  .env is not in the archive and must not be: it goes to /home/<user>/secrets/ — a secrets folder next to public_html.`);

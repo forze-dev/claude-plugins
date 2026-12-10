@@ -13,8 +13,8 @@ their own. The look is decided once per project, in
 ## 1. Research → one design system → the site
 
 1. **Research first.** 8–10 real, current reference sites, chosen for this
-   business: about half from design galleries (craft, any niche) and half the
-   best sites of this niche anywhere in the world. Each one is opened,
+   business: from at least 3 design galleries (at most 3 from any one; craft,
+   any niche) plus the best sites of this niche anywhere in the world. Each one is opened,
    screenshotted section by section and actually looked at. Text about a site
    is not research.
 2. **One design system.** The references are distilled into a single

@@ -8,6 +8,10 @@
  * jurisdiction and practice — the agent asks for them or leaves the neutral
  * wording; it never invents a number.
  *
+ * A line that ends in a word right before an `<a>` on the next line needs
+ * `{' '}`: Astro drops the line break between text and an element, and the
+ * word would be glued to the link ("reach us at<a>").
+ *
  * `data-demo-content` on the body keeps `npm run check` red until the text has
  * been rewritten for the client and the site language. Remove it only then.
  */
@@ -33,6 +37,21 @@ const updatedLabel = '17 October 2026';
 
 const { email, phones } = SITE.contacts;
 const postal = formatAddress();
+
+/**
+ * Section 4 names who processes a request in transit — exactly the receivers
+ * SITE.form.receivers sends it to. The webhook's destination (a CRM, Make, a
+ * spreadsheet) is the client's choice: name the service when rewriting.
+ */
+const RECEIVER_TEXT = {
+	telegram: 'a private Telegram chat, so Telegram processes them in transit',
+	email: 'our email inbox, so our email provider processes them',
+	webhook: 'the service we use to manage requests, which processes them on our behalf',
+};
+const receiversText = (SITE.form.receivers ?? ['telegram'])
+	.map((id) => RECEIVER_TEXT[id])
+	.filter(Boolean)
+	.join('; and to ');
 
 /**
  * Section 8 must match what the site DOES, not what we'd like it to do — so it
@@ -65,7 +84,7 @@ const schema = [
 				<section class="privacy__section">
 					<h2>1. Who we are</h2>
 					<p>
-						This website is operated by {SITE.name} ("we", "us"). You can reach us at
+						This website is operated by {SITE.name} ("we", "us"). You can reach us at{' '}
 						<a href={`mailto:${email}`}>{email}</a>{postal && <> or by post at {postal}</>}. We decide how
 						and why your personal data is processed.
 					</p>
@@ -97,8 +116,8 @@ const schema = [
 				<section class="privacy__section">
 					<h2>4. Who else sees it</h2>
 					<p>
-						Form submissions are delivered to a private Telegram chat, so Telegram processes them in
-						transit. Our website is served by a hosting provider that records standard access logs. We
+						Form submissions are delivered to {receiversText}. Our website is served by a hosting
+						provider that records standard access logs. We
 						do not sell your data, and we do not share it with advertisers.
 					</p>
 				</section>
@@ -159,9 +178,9 @@ const schema = [
 				<section class="privacy__section">
 					<h2>10. Contact</h2>
 					<p>
-						Questions about this policy, or about anything we hold on you, go to
-						<a href={`mailto:${email}`}>{email}</a> or
-						<a href={`tel:${phones[0].href}`}>{phones[0].display}</a>. The
+						Questions about this policy, or about anything we hold on you, go to{' '}
+						<a href={`mailto:${email}`}>{email}</a> or{' '}
+						<a href={`tel:${phones[0].href}`}>{phones[0].display}</a>. The{' '}
 						<a href="/#contacts">contacts section</a> lists every other way to reach us.
 					</p>
 				</section>

@@ -42,12 +42,14 @@ Run from the project root. Each item is a command or a concrete claim.
    and never reach the build. The scaffold's copy ("A clear one-line
    promise…", "Replace these…") is gone. No file under `dist/assets/` that
    nothing refers to, and no scaffold favicons (`npm run check` names both).
-   On a site not in English, the Telegram labels (`SITE.form.notification`)
-   are translated.
+   On a site not in English, the request labels (`SITE.form.notification`,
+   which also make the email subject) are translated.
 7. **Menu.** Every `href="/#id"` from `SITE.nav` has a matching section with
    that `id` in `dist/index.html`.
-8. **Form.** `dist/scripts/form.php`, `dist/scripts/form.limits.json` and
-   `dist/.htaccess` exist; `maxFileSize` in the limits equals
+8. **Form.** `dist/scripts/form.php`, `dist/scripts/receivers.php`,
+   `dist/scripts/form.limits.json` and `dist/.htaccess` exist;
+   `receivers` in the limits are the receivers the task file names; if PHP is
+   installed, `npm run test:receivers` passes; `maxFileSize` in the limits equals
    `SITE.form.maxFileMb × 1048576`; `.htaccess` has no `__…__` markers.
 9. **Icons.** `npm run icons:preview` and look at `temp/icons-preview.png`
    (Read it as an image): every icon is recognizable at 24px, nothing is
@@ -56,7 +58,9 @@ Run from the project root. Each item is a command or a concrete claim.
     Cyrillic-script language, `dist/index.html` preloads
     `/fonts/onest-cyrillic.woff2` (or the replacement font has a cyrillic range).
 11. **Credentials** (final stage only): `.env.<domain>` exists at the project
-    root with every variable empty; no `.env*` file in `dist/` or `public/`.
+    root with every variable empty, and it has the variables of every receiver
+    in `SITE.form.receivers` (Telegram: `TELEGRAM_BOT_TOKEN`, `CHAT_ID`;
+    email: `SMTP_*`, `MAIL_TO`; webhook: `WEBHOOK_URL`); no `.env*` file in `dist/` or `public/`.
 12. **Audit.** `npm audit` — record the result.
 13. **Contrast.** `npm run check` computes every text/background pair of
     `variables.css`; quote any ratio below 4.5:1. If the palette uses a color

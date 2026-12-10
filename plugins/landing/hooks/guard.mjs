@@ -100,7 +100,7 @@ process.stdin.on('end', () => {
 		if (first === 'public' && /^\.env(\..*)?$/.test(name) && name !== '.env.example') {
 			block(
 				'A credentials file must never be inside public/: it would be copied into dist/ and served to anyone. ' +
-					'Locally keep .env.<domain> at the project root; on the hosting it goes into secrets/ one level above public_html.'
+					'Locally keep .env.<domain> at the project root; on the hosting it goes into /home/<user>/secrets/ — a folder next to public_html.'
 			);
 		}
 		if (first === 'dist' || first === 'release') {

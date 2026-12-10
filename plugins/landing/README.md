@@ -30,14 +30,16 @@ Then, in a new empty folder: `claude`, then `/landing:create`.
   `npm run check` fails on a section painted in a mid tone and on an
   accordion (FAQ) that jumps open instead of sliding, and `npm run shots`
   warns about a murky first-screen photo.
-- **A request form** delivered to Telegram through a small PHP handler with
-  anti-spam checks (honeypot, fill time, origin, file signatures, rate limit).
+- **A request form** delivered to Telegram, email (SMTP of the domain's own
+  mailbox) and/or a webhook (a CRM, Google Sheets, Make/n8n) — any
+  combination, so one receiver backs up another — through a small PHP handler
+  with anti-spam checks (honeypot, fill time, origin, file signatures, rate limit).
 - **SEO** baked in: canonical URLs, sitemap, robots.txt, Open Graph, JSON-LD and
   microdata describing one business entity, kept in sync by construction.
 - **`release/<domain>.zip`** — the contents of `dist/`, ready to extract into
   `public_html`, and **`.env.<domain>`** with empty credentials and notes on
-  where to get each value. Credentials go into `secrets/` one level above
-  `public_html`, never into the public folder.
+  where to get each value. Credentials go into `/home/<user>/secrets/` — a folder
+  next to `public_html`, never into the public folder.
 - **A project that lives on without the plugin**: `CLAUDE.md` with rules, task
   and changelog docs, `/add-section` and `/add-page` commands.
 
@@ -115,7 +117,8 @@ it picks, which can't be listed in advance. In full:
 - **Links you share** (a Figma file, a reference site) are opened by Claude
   only when you provide them.
 - **Websites built with the plugin** send form submissions only to the receiver
-  you configure — Telegram by default, through the PHP handler on your hosting.
+  you configure — Telegram, your mailbox's SMTP server and/or your webhook URL —
+  through the PHP handler on your hosting.
 - **Credentials.** Neither the plugin nor the generated project reads any
   credential on your machine. `npm run env` writes a file with **empty**
   variables for you to fill in and upload to your hosting; only the site's PHP

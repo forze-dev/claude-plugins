@@ -7,11 +7,15 @@
  * `id` must differ for every instance on the page — field ids are built from
  * it, and `npm run check` catches duplicate ids.
  */
-import { SITE, fillMessage } from '../site.config.js';
+import { SITE, fillMessage, formatNational } from '../site.config.js';
 
 const { id = 'form', showNote = false } = Astro.props;
 const { ui } = SITE;
-const phonePlaceholder = SITE.form.phone.placeholder ?? SITE.contacts.phones[0].display;
+/**
+ * The shape of a number, not a number: `+380 (__) ___-__-__`. The business's
+ * own phone used to be the default — an empty field then looked filled in.
+ */
+const phonePlaceholder = SITE.form.phone.placeholder ?? formatNational('_'.repeat(SITE.form.phone.digits));
 const accept = SITE.form.allowedExtensions.map((extension) => `.${extension}`).join(',');
 /** The consent sentence around the link — `{link}` keeps word order natural in any language. */
 const [consentBefore, consentAfter = ''] = ui.formConsent.split('{link}');

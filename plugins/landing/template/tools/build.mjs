@@ -5,6 +5,7 @@
  * script adds to `dist/` everything PHP hosting needs:
  *
  *   dist/scripts/form.php          ← server/form.php
+ *   dist/scripts/receivers.php     ← server/receivers.php (delivery: Telegram, email, webhook)
  *   dist/scripts/form.limits.json  ← limits from SITE.form
  *   dist/.htaccess                 ← server/htaccess.template + limits from SITE.form
  *
@@ -29,6 +30,7 @@ await build({});
 
 mkdirSync(OUT_DIR, { recursive: true });
 copyFileSync(join('server', 'form.php'), join(OUT_DIR, 'form.php'));
+copyFileSync(join('server', 'receivers.php'), join(OUT_DIR, 'receivers.php'));
 writeFormLimits(OUT_DIR);
 
 /**
@@ -41,6 +43,6 @@ const htaccess = readFileSync(join('server', 'htaccess.template'), 'utf8')
 writeFileSync(join('dist', '.htaccess'), htaccess);
 
 console.log(`\nBuild for Apache / cPanel is ready.`);
-console.log(`  dist/scripts/form.php, form.limits.json, .htaccess — added`);
+console.log(`  dist/scripts/form.php, receivers.php, form.limits.json, .htaccess — added`);
 console.log(`\n  Next: npm run check, then npm run pack — the archive to upload.`);
-console.log(`  Put .env ONE LEVEL ABOVE public_html — never inside it.`);
+console.log(`  Credentials: npm run env, then /home/<user>/secrets/.env.<domain> on the hosting — a secrets folder next to public_html, never inside it.`);

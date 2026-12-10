@@ -8,7 +8,7 @@
 		{
 			"name": "landing",
 			"source": "./plugins/landing",
-			"description": "Turn-key one-page landing: brief → Astro site with Telegram form → zip for cPanel."
+			"description": "Turn-key one-page landing: brief → Astro site with a request form (Telegram, email, webhook) → zip for cPanel."
 		}
 	]
 }

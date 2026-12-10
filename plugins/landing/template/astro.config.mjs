@@ -46,8 +46,9 @@ const waitForPort = async (port, attempts = 50) => {
  * limits (form.limits.json is written next to form.php from SITE.form).
  *
  * Under `php -S` form.php runs in DRY-RUN mode: every check runs, but nothing
- * is sent and no credentials are read from this machine — the message that
- * would have gone to Telegram is printed here, in the dev terminal.
+ * is sent and no credentials are read from this machine — what would have gone
+ * to the receivers (Telegram, email, webhook) is printed here, in the dev
+ * terminal.
  *
  * If PHP isn't installed, the form answers 503 in dev with an explanation and
  * the rest of the site works as usual. The plugin does nothing during a build.
@@ -66,9 +67,12 @@ function devPhpForm() {
 			const at = line.indexOf('[form dry run] ');
 			if (at === -1) continue;
 			try {
-				const { text, file } = JSON.parse(line.slice(at + '[form dry run] '.length));
+				const { text, file, receivers = ['telegram'], subject } = JSON.parse(line.slice(at + '[form dry run] '.length));
+				const to = receivers.join(' + ');
 				logger.info(
-					`\nForm dry run — nothing was sent. On the hosting this goes to Telegram${file ? ` with the file "${file}"` : ''}:\n\n${text}\n`
+					`\nForm dry run — nothing was sent. On the hosting this goes to ${to}${file ? ` with the file "${file}"` : ''}:\n` +
+						(receivers.includes('email') && subject ? `\nEmail subject: ${subject}\n` : '') +
+						`\n${text}\n`
 				);
 			} catch {
 				logger.info(line.slice(at));

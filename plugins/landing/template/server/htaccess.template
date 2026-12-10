@@ -47,16 +47,18 @@ RewriteRule ^(.+?)/?$ $1.html [L]
 # `Require` is Apache 2.4 syntax. Hosts on 2.2 practically no longer exist in
 # 2026; if you meet one, replace it with `Order allow,deny` + `Deny from all`.
 #
-# .env must sit ONE LEVEL ABOVE public_html. This is a safety net in case it
+# .env belongs in /home/<user>/secrets/ — a folder next to public_html, where
+# form.php looks for it. This is a safety net in case it
 # ends up inside anyway.
 <FilesMatch "^\.(env|env\..*)$">
 	Require all denied
 </FilesMatch>
 
-# The PHP back end reads its limits from disk, not over HTTP.
-<Files "form.limits.json">
+# The PHP back end reads its limits and its delivery code from disk, never
+# over HTTP: only form.php is an address.
+<FilesMatch "^(form\.limits\.json|receivers\.php)$">
 	Require all denied
-</Files>
+</FilesMatch>
 
 # --- Upload sizes for the PHP back end ----------------------------------------
 # Typical shared-hosting values are 2M or 8M. Without this, PHP itself rejects

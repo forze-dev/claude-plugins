@@ -335,6 +335,7 @@ for (const placeholder of PLACEHOLDERS) {
  */
 const REQUIRED = [
 	{ path: 'scripts/form.php', fix: 'build with `npm run build` (tools/build.mjs), not `astro build` directly' },
+	{ path: 'scripts/receivers.php', fix: 'build with `npm run build` (tools/build.mjs): form.php cannot deliver without it' },
 	{ path: 'scripts/form.limits.json', fix: 'build with `npm run build` (tools/build.mjs)' },
 	{ path: '.htaccess', fix: 'build with `npm run build`: .htaccess is generated from server/htaccess.template' },
 	{ path: '404.html', fix: 'check src/pages/404.astro' },
@@ -346,6 +347,52 @@ for (const { path, fix } of REQUIRED) {
 
 if (files.includes('.htaccess') && readFileSync(join(DIST, '.htaccess'), 'utf8').includes('__')) {
 	error('dist/.htaccess', 'unsubstituted __…__ markers remain', 'check the replacements in tools/build.mjs and server/htaccess.template');
+}
+
+/* --------------------------------------------------- 4b. lead receivers */
+
+/**
+ * Where the requests go (SITE.form.receivers, via form.limits.json). A typo
+ * here means requests go nowhere on the hosting while the site looks fine.
+ */
+const KNOWN_RECEIVERS = ['telegram', 'email', 'webhook'];
+const EMAIL_SAFE_FILE_MB = 18;
+
+if (files.includes('scripts/form.limits.json')) {
+	let limits = null;
+	try {
+		limits = JSON.parse(readFileSync(join(DIST, 'scripts/form.limits.json'), 'utf8'));
+	} catch {
+		error('dist/scripts/form.limits.json', 'does not parse as JSON', 'rebuild with `npm run build`');
+	}
+	const receivers = limits?.receivers;
+	if (limits && (!Array.isArray(receivers) || receivers.length === 0)) {
+		error('src/site.config.js', 'SITE.form.receivers is empty — requests would go nowhere', `name at least one of: ${KNOWN_RECEIVERS.join(', ')}`);
+	} else if (limits) {
+		const unknown = receivers.filter((id) => !KNOWN_RECEIVERS.includes(id));
+		if (unknown.length) {
+			error(
+				'src/site.config.js',
+				`SITE.form.receivers names unknown receiver(s): ${unknown.join(', ')}`,
+				`use ${KNOWN_RECEIVERS.join(', ')} — another receiver needs its code in server/receivers.php and its variables in tools/env.mjs`
+			);
+		}
+		const maxMb = (limits.maxFileSize ?? 0) / 1048576;
+		if (limits.attachments && receivers.includes('email') && maxMb > EMAIL_SAFE_FILE_MB) {
+			error(
+				'src/site.config.js',
+				`files up to ${maxMb} MB go by email, but an attachment grows by a third in a letter (~${Math.ceil(maxMb * 1.37)} MB) and many mail servers stop at 25 MB`,
+				`lower SITE.form.maxFileMb to ${EMAIL_SAFE_FILE_MB} or less, or set attachments: false`
+			);
+		}
+		if (limits.attachments && receivers.length && receivers.every((id) => id === 'webhook')) {
+			error(
+				'src/site.config.js',
+				'the form takes files, but its only receiver is the webhook — which carries the file name, not the file: every attachment would be lost',
+				"add 'telegram' or 'email' to SITE.form.receivers, or set SITE.form.attachments: false"
+			);
+		}
+	}
 }
 
 for (const file of files) {

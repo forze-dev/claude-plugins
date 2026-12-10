@@ -18,6 +18,9 @@ import { SITE } from '../src/site.config.js';
 export function formLimits() {
 	return {
 		siteUrl: SITE.url,
+		/** The sender name of the request email. */
+		siteName: SITE.name,
+		receivers: SITE.form.receivers ?? ['telegram'],
 		attachments: SITE.form.attachments !== false,
 		maxFileSize: SITE.form.maxFileSize,
 		allowedExtensions: SITE.form.allowedExtensions,
@@ -26,6 +29,8 @@ export function formLimits() {
 		rateLimitSeconds: SITE.form.rateLimitSeconds,
 		clientIpHeader: SITE.form.clientIpHeader ?? null,
 		maxFieldLength: SITE.form.maxFieldLength,
+		/** National digits of a complete phone number — the server checks what the browser's mask checks. */
+		phoneDigits: SITE.form.phone.digits,
 		telegramTextLimit: SITE.form.telegramTextLimit,
 		telegramCaptionLimit: SITE.form.telegramCaptionLimit,
 		notification: SITE.form.notification,

@@ -1,6 +1,6 @@
 # forze — Claude Code plugins for client websites
 
-![landing version](https://img.shields.io/badge/landing-0.4.2-1f6feb)
+![landing version](https://img.shields.io/badge/landing-0.5.0-1f6feb)
 ![license](https://img.shields.io/badge/license-MIT-green)
 ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757)
 
@@ -51,7 +51,7 @@ cPanel**. Not for Vercel/Netlify, not for shops or blogs.
 | --- | --- |
 | **The site** | A landing from a section library (hero, services, steps, gallery, reviews, FAQ, call to action, contacts), a privacy policy draft, a thank-you page and a 404 — static Astro, fast, readable by search engines |
 | **A design made for this client** | A research agent studies 8–10 current reference sites for the client's niche and distils one design system you approve. A design critic then reviews every section, desktop and phone, from screenshots |
-| **A form that delivers leads** | Requests go to Telegram through a small PHP handler with anti-spam checks: honeypot, fill time, origin, file signatures, rate limit |
+| **A form that delivers leads** | Requests go to **Telegram, email and/or a webhook** (a CRM, Google Sheets, Make/n8n) through a small PHP handler with anti-spam checks: honeypot, fill time, origin, file signatures, rate limit. With two receivers a lead isn't lost while one is down |
 | **SEO built in** | Canonical URLs, sitemap, robots.txt, Open Graph, JSON-LD **and** microdata describing one business — kept in sync by construction |
 | **A release you can upload** | `release/<domain>.zip` to extract into `public_html`, and `.env.<domain>` with empty credentials and notes on where to get each value |
 | **A project that lives on** | `CLAUDE.md` with the rules, task and changelog docs, and the `/add-section` and `/add-page` commands — no plugin needed later |
@@ -99,7 +99,7 @@ A longer comparison is in [docs/competitive-audit.md](docs/competitive-audit.md)
 - **Chrome, Edge or Chromium** — recommended: design research and review take screenshots with it, headless.
 - **PHP 8.1+** locally — optional, to try the form before upload (it runs in dry-run mode and sends nothing).
 - **Hosting:** Apache + PHP 8.1+ (cPanel or any shared hosting) with SSL.
-- **A Telegram bot** for the requests — the skill explains how to create one.
+- **Where requests go:** a Telegram bot, a mailbox on the hosting, or a webhook URL — the skill explains how to set up each.
 
 Hosting notes:
 
@@ -122,9 +122,11 @@ No. You need Claude Code and Node.js; the skill installs the rest with your
 permission and explains every step. Knowing what cPanel is helps.
 
 **Can requests go to email or a CRM instead of Telegram?**
-Telegram is built in. Any other receiver is added as a separate stage from the
-receiver's current documentation — the skill asks you for it rather than
-writing an integration from memory. See [receivers](plugins/landing/skills/create/references/receivers.md).
+Yes. Telegram, email (SMTP of the domain's own mailbox) and a webhook are built
+in, in any combination; the webhook reaches a CRM, Google Sheets or anything
+in Make, n8n or Zapier. A CRM's own API is added as a separate stage from its
+current documentation, never from memory. See
+[receivers](plugins/landing/skills/create/references/receivers.md).
 
 **Which languages?**
 The conversation, the site and the notifications the business receives can
@@ -138,11 +140,6 @@ Yes — `/add-page` and `/add-section` in the finished project.
 The plugin is free (MIT). You pay for your Claude plan and your hosting.
 
 ## Roadmap
-
-Planned, not yet available:
-
-- an email receiver (SMTP of the domain's own mailbox) next to Telegram;
-- a generic webhook receiver (for Make, n8n, Zapier, Google Sheets, CRMs).
 
 Ideas and bugs: [issues](https://github.com/forze-dev/claude-plugins/issues).
 

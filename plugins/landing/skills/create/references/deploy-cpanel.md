@@ -60,7 +60,9 @@ than the form limit (20M and 21M by default) → Apply.
 2. Open `https://domain/privacy-policy` — the page exists.
 3. Open `https://domain/no-such-page` — the 404 page must appear.
 4. Send a test request **without a file**, then **with a file** — both must
-   arrive in Telegram, and the thank-you page opens after sending.
+   arrive in **every** receiver the site uses (Telegram, the inbox, the
+   webhook's service), and the thank-you page opens after sending. A letter
+   in spam — cPanel → **Email Deliverability** → repair SPF/DKIM for the domain.
 
 The request didn't arrive:
 
@@ -72,4 +74,9 @@ The request didn't arrive:
   it too and the site is behind Cloudflare, `SITE.form.clientIpHeader` isn't
   set: everyone behind one Cloudflare edge shares one limit — set it to
   `'CF-Connecting-IP'`, rebuild and upload again;
-- a delivery error — wrong token or chat id, or the bot wasn't added to the group.
+- a delivery error — no receiver took it: wrong token or chat id, the bot
+  isn't in the group, a wrong mailbox password or SMTP host, a webhook URL
+  that doesn't answer 2xx;
+- it arrived in one receiver but not another — the request still counts as
+  sent; the reason is in cPanel → **Errors** (or `error_log` next to
+  `scripts/form.php`), in a line starting with `[form]`.

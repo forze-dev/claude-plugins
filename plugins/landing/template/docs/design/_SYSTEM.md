@@ -138,6 +138,11 @@ first screen and from the rest of the page.
 
 ## 9. Page plan
 
+Anchors are English and short — they are menu links and the scaffold's own
+contract: the contacts are `contacts` (the header, hero and call-to-action
+buttons and the privacy policy link to `/#contacts`), the FAQ is `faq`; the
+menu label is what the visitor reads, in the site language.
+
 | # | Section (anchor) | Pattern | Content object (from the brief) | Visual | Ground | Motion |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Hero | | | | | |

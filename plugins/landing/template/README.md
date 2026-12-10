@@ -1,7 +1,8 @@
 # Landing
 
 A one-page site on Astro: the landing, a privacy policy, a thank-you page and
-a 404. The request form sends data to Telegram through a small PHP handler.
+a 404. The request form sends data through a small PHP handler to Telegram,
+email and/or a webhook (CRM, Google Sheets, Make/n8n) — `SITE.form.receivers`.
 Created by the `landing@forze` plugin.
 
 > **Built for PHP hosting with cPanel** (Apache + PHP 8.1+, any shared
@@ -19,8 +20,8 @@ npm run dev          # http://localhost:4321
 ```
 
 With PHP 8.1+ installed the form runs locally in dry-run mode: every check
-runs as on the hosting, nothing is sent and no credentials are read — the
-message that would go to Telegram is printed in the `npm run dev` terminal.
+runs as on the hosting, nothing is sent and no credentials are read — what
+each receiver would get is printed in the `npm run dev` terminal.
 Real delivery is tested on the hosting. Without PHP the site works and the
 form replies with an explanation.
 
@@ -37,6 +38,7 @@ form replies with an explanation.
 | `npm run shots` | `temp/shots/` — one screenshot per section, desktop and phone (after build); `-- --url <site>` for a reference |
 | `npm run preview` | Preview `dist/` (no PHP: the form doesn't work here) |
 | `npm run test:phone` | Phone mask test |
+| `npm run test:receivers` | Delivery test: email and webhook against fake servers on this machine (needs PHP) |
 
 ## What to change where
 
@@ -71,14 +73,15 @@ npm run build && npm run check && npm run pack && npm run env
    without a `dist` folder around them. Easiest: File Manager → `public_html` →
    Upload `release/<domain>.zip` → Extract → delete the zip.
 3. **Credentials.** Fill in `.env.<domain>` (each variable has a note on where
-   to get it). Create the folder `/home/<user>/secrets/` — one level above
-   `public_html` — and upload the file there. It must **never** be inside
+   to get it). Create the folder `/home/<user>/secrets/` — next to
+   `public_html`, in the home folder — and upload the file there. It must **never** be inside
    `public_html`, `dist/` or `public/`: anything there can be downloaded by anyone.
 4. **PHP.** cPanel → MultiPHP Manager: PHP 8.1 or newer. If files over 8 MB
    don't arrive — cPanel → MultiPHP INI Editor: `upload_max_filesize` and
    `post_max_size` no lower than `SITE.form.maxFileMb`.
 5. **Check.** Send a test request from the site and confirm it arrived in
-   Telegram — with a file and without.
+   every receiver (Telegram, the inbox, the webhook's service) — with a file
+   and without. Email: cPanel → Email Deliverability must be valid.
 
 ## Before handing over to the client
 
@@ -86,7 +89,7 @@ npm run build && npm run check && npm run pack && npm run env
 - [ ] The client's OG image, favicons and logo are in place
 - [ ] A lawyer has reviewed the privacy policy
 - [ ] `.env.<domain>` is filled in and sits in `secrets/` on the hosting
-- [ ] A test request reached Telegram on the live domain
+- [ ] A test request reached every receiver on the live domain
 - [ ] `npm audit` is clean or its findings are assessed (rule 6 in `CLAUDE.md`)
 
 Brand icons are from [Simple Icons](https://simpleicons.org) (CC0). The Onest

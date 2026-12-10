@@ -58,10 +58,10 @@ the rest has a sensible default the person only confirms.
 | --- | --- |
 | Hosting | cPanel / another Apache with PHP 8.1+. Any other hosting type is outside this skill's scope |
 | Cloudflare or another proxy in front of the site? | if yes — `SITE.form.clientIpHeader: 'CF-Connecting-IP'` (or the proxy's own header), so visitors don't share one rate limit; and the "Flexible" SSL note in `server/htaccess.template`. Not sure — leave `null` |
-| Lead receiver | Telegram (built in). Anything else — see `receivers.md` |
-| Bot and chat id ready? | If not — give the instructions from `receivers.md`; the person enters the values in `.env` |
+| Where requests go **[req.]** | Telegram, email, a webhook (CRM, Google Sheets, Make/n8n) — any combination, all built in. Default to offer: **Telegram + email** — one is the other's backup. Anything else — see `receivers.md` |
+| Their credentials ready? | Bot and chat id / a mailbox on the hosting / a webhook URL. If not — give the instructions from `receivers.md`; the person enters the values in `.env` themselves |
 | Analytics | GTM id (`GTM-…`) or GA4 (`G-…`) or nothing |
-| File size limit in the form | default 20 MB; cheap hosting may need less |
+| File size limit in the form | default 20 MB; cheap hosting may need less; with email — 18 MB at most |
 
 ## How to ask
 

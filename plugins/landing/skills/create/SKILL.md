@@ -1,6 +1,6 @@
 ---
 name: create
-description: Build a turn-key one-page landing site for a small business — from raw client materials to a zip ready for cPanel. Collects the brief from files and questions, scaffolds an Astro site with a Telegram request form (PHP back end), fills the sections, verifies and packages it. Use when asked to make a landing page, a one-page site, a business-card site or a lead page for a client.
+description: Build a turn-key one-page landing site for a small business — from raw client materials to a zip ready for cPanel. Collects the brief from files and questions, scaffolds an Astro site with a request form to Telegram, email or a webhook (PHP back end), fills the sections, verifies and packages it. Use when asked to make a landing page, a one-page site, a business-card site or a lead page for a client.
 argument-hint: "[project name]"
 ---
 
@@ -29,7 +29,7 @@ Scaffold: `${CLAUDE_PLUGIN_ROOT}/template`. References for this skill:
 - `references/brief.md` — what to collect and which questions to ask;
 - `references/sections.md` — the section catalog and how to build the page from the brief;
 - `references/environment.md` — installing Node, PHP, git on Windows/macOS/Linux;
-- `references/receivers.md` — Telegram, and what to do about other lead receivers;
+- `references/receivers.md` — where requests go: Telegram, email (SMTP), a webhook (CRM, Sheets, Make/n8n), and what to do about anything else;
 - `references/deploy-cpanel.md` — instructions for the person: how to upload the site.
 
 Design lives in the scaffold, so it stays with the project after delivery:
@@ -105,8 +105,9 @@ One message:
 - briefly — what will happen: questions → client files → design research and
   one design system to approve → a plan to approve → the site → revisions → the
   archive;
-- what you'll need from them: the client's materials, answers, and later a
-  Telegram bot token (which they enter themselves);
+- what you'll need from them: the client's materials, answers, and later the
+  credentials of where requests go — a Telegram bot, a mailbox (they enter
+  them themselves);
 - that the skill will install software and run commands — and will ask before
   every install.
 
@@ -279,7 +280,9 @@ the client's text in it. Rules: `docs/design/rules.md` in the project.
    Read `docs/design/research.md` and `docs/design/system.md` (status
    "proposed"). **Open the reference screenshots it lists** — you can't
    present a system you haven't looked at. Check it yourself:
-   - 8–10 references actually screenshotted (≥ 4 galleries, ≥ 4 niche). Fewer
+   - 8–10 references actually screenshotted and scored 4–5, from at least 3
+     galleries (at most 3 from any one) plus the niche — the rule of the
+     researcher's file. Fewer
      — send the agent back for more before going on;
    - every pattern traces to ≥ 2 references or is marked "own"; a pattern
      that is one reference's block is reworked (rules §2);
@@ -391,7 +394,10 @@ Task stages one by one, **sequentially**. After each:
    critic again** — until it says "ready" on the final state. A FAIL you
    closed by your own look isn't closed; the last word on the look is the
    critic's. (Name not registered — see "Spawning this plugin's
-   agents".)
+   agents".) While the sections are still the scaffold's (the config and
+   tokens stage, before the landing is built), only look at the shots
+   yourself — for the fonts, colours and icons that stage set; the critic
+   judges the page against the system and starts with the landing stage.
 4. a changelog entry (rule 3), a commit if git is available.
 
 What each stage is about:
@@ -401,9 +407,10 @@ What each stage is about:
   or a subtype; online only → `Organization`, `address: null`), `PHONES`,
   `PHONE_FORMAT`, contacts, hours, messengers (only those the client gave),
   `social`, `nav` (section anchors), `analytics`, `lang`, `locale`, and
-  `messages` and `ui` in the site language, `form.notification` (the labels
-  of the request the business gets in Telegram) in the language the business
-  reads, `form.attachments` (`false` unless the business wants files with a
+  `messages` and `ui` in the site language, `form.receivers` (where requests
+  go — `references/receivers.md`; with `email` and files on, `maxFileMb` ≤ 18),
+  `form.notification` (the labels of the request the business gets — the
+  title is also the email subject) in the language the business reads, `form.attachments` (`false` unless the business wants files with a
   request — then delete `attach.svg` and `attached-file.svg`),
   `form.clientIpHeader` (only if the site is behind Cloudflare or another
   proxy — see `references/brief.md`), `--footer-bg`
@@ -466,8 +473,9 @@ What each stage is about:
   style `.header__logo` / `.footer__brand`, never hide the mark with CSS).
   The favicon is still generated from the mark. A real SVG logo replaces
   `Logo.astro`.
-- **Service pages.** Privacy policy: company details, receiver (Telegram),
-  analytics — from the brief. The draft deliberately has no retention periods,
+- **Service pages.** Privacy policy: company details, where requests go
+  (section 4 follows `SITE.form.receivers`; name the webhook's service if
+  there is one), analytics — from the brief. The draft deliberately has no retention periods,
   response deadlines or legal bases: add them only if the client gives them.
   Remove `data-demo-content`; tell the person plainly that a lawyer must review
   the text. Thank-you page and 404 — rewrite in the site language (they carry
@@ -485,8 +493,8 @@ npm run preview
 Give the person the address (`http://localhost:4321`) and the screenshots
 folder (`temp/shots/`), and ask them to look on a phone and a computer. Warn them: the form doesn't work in preview (no PHP).
 If PHP is installed, `npm run dev` runs the form in dry-run mode: all checks
-run, nothing is sent, and the message that would go to Telegram is printed in
-the terminal. Real delivery can only be tested on the hosting, after upload —
+run, nothing is sent, and what each receiver would get (Telegram, email,
+webhook) is printed in the terminal. Real delivery can only be tested on the hosting, after upload —
 nothing on this machine reads the credentials.
 
 They write revisions — you apply them, `build` + `check`, and briefly report
@@ -527,8 +535,10 @@ npm run env
 
 It creates `.env.<domain>` at the project root (e.g. `.env.promo.abect.com`)
 with every variable the back end reads **left empty** and a note on where to
-get each one. If the brief named a receiver other than Telegram, its variables
-must already be in `tools/env.mjs` (stage-8 work, from its documentation).
+get each one. It writes the variables of exactly the receivers in
+`SITE.form.receivers` (Telegram, email, webhook). A receiver beyond those
+three must already be in `server/receivers.php` and `tools/env.mjs`
+(stage-8 work, from its documentation).
 Never fill in values yourself and never ask for them in the chat.
 
 The build in `dist/` stays in place: it is exactly what goes to the hosting.
@@ -541,9 +551,12 @@ Final message to the person:
    `references/deploy-cpanel.md`, in your own words, for their hosting.
 2. **Credentials** — say all of this explicitly:
    - fill in `.env.<domain>` — where each value comes from is written in the
-     file (for Telegram: @BotFather for the token, `getUpdates` for the chat id);
-   - on the hosting, create a **`secrets`** folder **one level above**
-     `public_html` (`/home/<user>/secrets/`) and put the file there;
+     file (Telegram: @BotFather for the token, `getUpdates` for the chat id;
+     email: the mailbox's Connect Devices page in cPanel; webhook: the URL
+     from their Make/n8n/CRM) — retell `references/receivers.md` for theirs;
+     for email, also: cPanel → Email Deliverability must be valid;
+   - on the hosting, create a **`secrets`** folder in the home folder,
+     **next to** `public_html` (`/home/<user>/secrets/`) and put the file there;
    - the file must **never** be in `dist/`, in `public/` or in `public_html`:
      anything there can be downloaded by anyone;
    - `.env.*` and `secrets/` are git-ignored — it is never committed.

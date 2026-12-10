@@ -24,8 +24,14 @@ const { ui } = SITE;
 		<RequestForm id="modal" />
 
 		<p class="modal__contacts">
-			{ui.modalPreferToTalk}
-			{SITE.contacts.phones.map((phone) => <a href={`tel:${phone.href}`}>{phone.display}</a>)}
+			{ui.modalPreferToTalk}{' '}
+			{/* Spaces between the text and the links are real text: flex gap hides their absence on screen, not in a screen reader or a copy. */}
+			{SITE.contacts.phones.map((phone, index) => (
+				<>
+					{index > 0 && ' '}
+					<a href={`tel:${phone.href}`}>{phone.display}</a>
+				</>
+			))}
 		</p>
 	</div>
 </div>

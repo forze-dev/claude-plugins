@@ -19,16 +19,23 @@
  *
  * The file may also be renamed to plain `.env` inside secrets/.
  *
+ * Where requests go — Telegram, email (SMTP), a webhook, any combination — is
+ * `SITE.form.receivers`; the delivery code is in receivers.php, next to this
+ * file.
+ *
  * Locally (`npm run dev`, PHP's built-in server) the form runs in DRY-RUN
  * mode: every check below runs exactly as on the hosting, but nothing is sent
- * and no credentials are read from the developer's machine — the message that
- * would have gone to Telegram is printed in the `npm run dev` terminal instead.
- * Real delivery is tested on the hosting, after upload.
+ * and no credentials are read from the developer's machine — what would have
+ * been delivered is printed in the `npm run dev` terminal instead. Real
+ * delivery is tested on the hosting, after upload.
  */
 
 declare(strict_types=1);
 
 header('Content-Type: text/plain; charset=utf-8');
+
+const FORZE_FORM = true;
+require __DIR__ . '/receivers.php';
 
 /**
  * PHP's built-in server — `npm run dev` on the developer's machine. Never the
@@ -101,31 +108,6 @@ function field(string $name, int $maxLength, string $fallback = ''): string
         return $fallback;
     }
     return mb_substr($value, 0, $maxLength);
-}
-
-/**
- * Truncation by UTF-16 code units — what Telegram counts.
- *
- * `mb_substr` counts characters, not UTF-16 units, so with emoji the message
- * would exceed Telegram's limit and be rejected. Here we count UTF-16 units
- * and never split a surrogate pair.
- */
-function utf16_truncate(string $text, int $limit): string
-{
-    $out = '';
-    $units = 0;
-
-    foreach (preg_split('//u', $text, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $char) {
-        $codepoint = mb_ord($char, 'UTF-8');
-        $size = ($codepoint !== false && $codepoint >= 0x10000) ? 2 : 1;
-        if ($units + $size > $limit) {
-            break;
-        }
-        $out .= $char;
-        $units += $size;
-    }
-
-    return $out;
 }
 
 /**
@@ -323,7 +305,19 @@ if (!origin_allowed((string) ($LIMITS['siteUrl'] ?? ''))) {
     fail(400, 'Rejected.');
 }
 
-/* ------------------------------------------------------------------ 4. file */
+/*
+ * 4. Required fields — the same rule the browser applies (form.js): a name and
+ * a complete phone number. The browser's check only helps people; a script
+ * that copies the honeypot, duration and Origin used to get "x" and "123"
+ * through to the business. The country code may or may not be in the value,
+ * so the phone needs at least the national digits.
+ */
+$phoneDigits = strlen((string) preg_replace('/\D+/', '', field('phone', $maxFieldLength)));
+if (field('username', $maxFieldLength) === '' || $phoneDigits < (int) ($LIMITS['phoneDigits'] ?? 7)) {
+    fail(400, 'Please enter your name and a complete phone number.');
+}
+
+/* ------------------------------------------------------------------ 5. file */
 
 $upload = $_FILES['drawing'] ?? null;
 $uploadError = is_array($upload) ? (int) ($upload['error'] ?? UPLOAD_ERR_NO_FILE) : UPLOAD_ERR_NO_FILE;
@@ -376,7 +370,7 @@ if ($hasFile) {
 }
 
 /**
- * 5. Rate limit — AFTER the file check. Otherwise someone who attached the
+ * 6. Rate limit — AFTER the file check. Otherwise someone who attached the
  * wrong file type would be rejected, fix it — and hit "wait 20 seconds" for a
  * request that never went anywhere.
  */
@@ -397,15 +391,39 @@ $label = static function (string $key, string $fallback) use ($labels): string {
     return (isset($labels[$key]) && is_string($labels[$key]) && $labels[$key] !== '') ? $labels[$key] : $fallback;
 };
 
-$text = $label('title', 'New request from the website') . "\n\n"
-    . $label('name', 'Name') . ': ' . field('username', $maxFieldLength, $label('notProvided', 'Not provided')) . "\n"
-    . $label('phone', 'Phone') . ': ' . field('phone', $maxFieldLength, $label('notProvided', 'Not provided')) . "\n"
-    . $label('comment', 'Comment') . ': ' . field('comment', $maxFieldLength, $label('noComment', 'No comment')) . "\n"
-    . $label('page', 'Page') . ': ' . field('page', $maxFieldLength, '/');
+$fields = [
+    'name' => field('username', $maxFieldLength, $label('notProvided', 'Not provided')),
+    'phone' => field('phone', $maxFieldLength, $label('notProvided', 'Not provided')),
+    'comment' => field('comment', $maxFieldLength, $label('noComment', 'No comment')),
+    'page' => field('page', $maxFieldLength, '/'),
+];
+
+$title = $label('title', 'New request from the website');
+$text = $title . "\n\n"
+    . $label('name', 'Name') . ': ' . $fields['name'] . "\n"
+    . $label('phone', 'Phone') . ': ' . $fields['phone'] . "\n"
+    . $label('comment', 'Comment') . ': ' . $fields['comment'] . "\n"
+    . $label('page', 'Page') . ': ' . $fields['page'];
 
 if ($hasFile) {
     $text .= "\n\n" . $label('fileAttached', 'A file is attached.');
 }
+
+$siteHost = (string) (parse_url((string) ($LIMITS['siteUrl'] ?? ''), PHP_URL_HOST) ?? '');
+$message = build_message(
+    $text,
+    // The email subject: the title and the name, so requests stand apart in an inbox.
+    $title . ' — ' . mb_substr($fields['name'], 0, 80),
+    $fields,
+    (string) ($LIMITS['siteName'] ?? $siteHost),
+    $hasFile ? [
+        'path' => (string) $upload['tmp_name'],
+        'name' => basename((string) $upload['name']),
+        'size' => (int) $upload['size'],
+    ] : null
+);
+
+$receivers = array_values(array_filter((array) ($LIMITS['receivers'] ?? ['telegram']), 'is_string'));
 
 /* ---------------------------------------------------------------- dry run */
 
@@ -417,6 +435,8 @@ if (DRY_RUN) {
     // Straight to the process's stderr: error_log() would follow php.ini and
     // could land in a log file nobody looks at.
     file_put_contents('php://stderr', '[form dry run] ' . json_encode([
+        'receivers' => $receivers,
+        'subject' => $message['subject'],
         'text' => $text,
         'file' => $hasFile ? basename((string) $upload['name']) : null,
     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n");
@@ -426,63 +446,26 @@ if (DRY_RUN) {
 
 /* ------------------------------------------------------------ credentials */
 
-$domain = (string) (parse_url((string) ($LIMITS['siteUrl'] ?? ''), PHP_URL_HOST) ?? '');
 $secrets = home_dir() . '/secrets';
-
-$env = load_env(array_filter([
-    $domain !== '' ? "{$secrets}/.env.{$domain}" : null,
-    "{$secrets}/.env",
-]));
 
 // Only from the secrets file — never from the process environment: on shared
 // hosting that environment is not ours to rely on, and one documented source
 // is easier to reason about than two.
-$botToken = (string) ($env['TELEGRAM_BOT_TOKEN'] ?? '');
-$chatId   = (string) ($env['CHAT_ID'] ?? '');
-
-if ($botToken === '' || $chatId === '') {
-    fail(500, 'The form is not configured yet: TELEGRAM_BOT_TOKEN and CHAT_ID are missing. Put the filled .env.<domain> into the secrets folder in the hosting home folder, next to public_html.');
-}
+$env = load_env(array_filter([
+    $siteHost !== '' ? "{$secrets}/.env.{$siteHost}" : null,
+    "{$secrets}/.env",
+]));
 
 /* ---------------------------------------------------------------- delivery */
 
-function telegram_request(string $token, string $method, array $payload): int
-{
-    $handle = curl_init("https://api.telegram.org/bot{$token}/{$method}");
-    curl_setopt_array($handle, [
-        CURLOPT_POST => true,
-        CURLOPT_POSTFIELDS => $payload,
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT => 25,
-    ]);
+$result = deliver_all($receivers, $env, $message, $LIMITS);
 
-    curl_exec($handle);
-    $status = (int) curl_getinfo($handle, CURLINFO_HTTP_CODE);
-    curl_close($handle);
-
-    return $status;
+if ($result['configured'] === []) {
+    fail(500, 'The form is not configured yet: no receiver in SITE.form.receivers (' . implode(', ', $receivers) . ') has its values. Put the filled .env.<domain> into the secrets folder in the hosting home folder, next to public_html.');
 }
 
-if ($hasFile) {
-    $status = telegram_request($botToken, 'sendDocument', [
-        'chat_id' => $chatId,
-        'caption' => utf16_truncate($text, (int) ($LIMITS['telegramCaptionLimit'] ?? 1024)),
-        'document' => new CURLFile(
-            (string) $upload['tmp_name'],
-            'application/octet-stream',
-            basename((string) $upload['name'])
-        ),
-    ]);
-} else {
-    $status = telegram_request($botToken, 'sendMessage', [
-        'chat_id' => $chatId,
-        // Without truncation four fields of 2000 characters gave ~8000 — twice
-        // the sendMessage limit, and Telegram rejected a perfectly valid request.
-        'text' => utf16_truncate($text, (int) ($LIMITS['telegramTextLimit'] ?? 4096)),
-    ]);
-}
-
-if ($status !== 200) {
+// Delivered to at least one receiver — the lead is safe; failures are logged.
+if ($result['delivered'] === []) {
     fail(502, 'The message could not be delivered. Please try again.');
 }
 

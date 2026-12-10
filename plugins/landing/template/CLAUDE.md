@@ -1,12 +1,13 @@
 # Working in this repository
 
 A static landing on Astro 7: one content page, a privacy policy, a thank-you
-page and a 404. A request form delivered to Telegram through a PHP back end.
+page and a 404. A request form delivered through a PHP back end to Telegram,
+email and/or a webhook (`SITE.form.receivers`).
 One config everything else is derived from.
 
 **Target hosting: PHP shared hosting with cPanel (Apache + PHP 8.1+).** The
 contents of `dist/` are uploaded into `public_html`; credentials live in
-`secrets/` one level above it. No Node on the server.
+`/home/<user>/secrets/`, a folder next to it. No Node on the server.
 
 The project was created by the `landing@forze` plugin, but it is fully
 self-contained: everything needed for further work is in this file, in
@@ -27,6 +28,7 @@ npm run favicon    # favicons from the logo mark — first letter on --accent (i
 npm run icons:preview # temp/icons-preview.png — LOOK at every icon at 24px
 npm run shots      # temp/shots/ — one screenshot per section, desktop + phone, AFTER build; LOOK at all
 npm run test:phone # phone mask: real character-by-character typing
+npm run test:receivers # delivery: email and webhook against fake servers (needs PHP)
 ```
 
 ## Mandatory rules
@@ -375,7 +377,9 @@ anything there can be downloaded by anyone. `.env.*` and `secrets/` are
 git-ignored, `check` fails on an env file in the build, `pack` skips one, and
 the plugin's hook blocks creating one in `public/`.
 
-A new lead receiver adds its variables to `RECEIVERS` in `tools/env.mjs` and
+`npm run env` writes the variables of exactly the receivers in
+`SITE.form.receivers`. A new kind of receiver adds its delivery to
+`server/receivers.php`, its variables to `RECEIVERS` in `tools/env.mjs` and
 its name to `SITE.form.receivers`.
 
 ## The form
@@ -383,12 +387,26 @@ its name to `SITE.form.receivers`.
 - `src/components/RequestForm.astro` — the markup, in the contacts section
   **and** in the modal. There is never a second copy. Instance `id`s differ.
 - `src/scripts/form.js` — mask, validation, submission.
-- `server/form.php` — the only back end. `npm run build` puts it into the
-  build (`dist/scripts/`) together with `form.limits.json`.
+- `server/form.php` — the only back end: the checks and the message.
+- `server/receivers.php` — delivery: Telegram, email (SMTP), webhook; loaded
+  by `form.php` only, denied over HTTP. `npm run build` puts both into
+  `dist/scripts/` together with `form.limits.json`.
+
+**Where requests go** is `SITE.form.receivers` — any combination of
+`telegram`, `email`, `webhook`. A request counts as sent when **at least one**
+receiver took it; a failing receiver is logged (`[form] … delivery failed`
+in the hosting's PHP error log) and the visitor still gets "Sent.". Only
+when none took it does the form answer 502. Two receivers are a backup for
+each other. With `email` and files on, `form.maxFileMb` stays ≤ 18 (an
+attachment grows by a third in a letter); the webhook carries the file's
+name, not the file, so it is never the only receiver while the form takes
+files — `npm run check` enforces both. Details and setup for each receiver:
+the comments in `receivers.php` and `tools/env.mjs`.
 
 **The request the business receives** is assembled by `form.php` from
-`SITE.form.notification` (title and field labels) — written in the language
-the business reads, not left in English.
+`SITE.form.notification` (title and field labels; the email subject is the
+title + the visitor's name) — written in the language the business reads,
+not left in English.
 
 **Limits are never retyped by hand.** The single source is `SITE.form`: the
 browser reads it directly, PHP via `form.limits.json` (`tools/limits.mjs`),
@@ -399,9 +417,11 @@ file size use `{size}` and `{types}` (`fillMessage`).
 requests to it (`astro.config.mjs`). Without PHP the form answers 503 in dev
 with an explanation; the rest of the site works. Under `php -S` `form.php`
 runs in **dry-run mode**: every check runs as on the hosting (honeypot, fill
-time, origin, file signature, rate limit), nothing is sent, and the message
-that would go to Telegram is printed in the `npm run dev` terminal. Real
-delivery is tested on the hosting after upload.
+time, origin, required fields, file signature, rate limit), nothing is sent, and what each
+receiver would get is printed in the `npm run dev` terminal. Real delivery
+is tested on the hosting after upload. The delivery code itself is tested by
+`npm run test:receivers` — a fake SMTP server and webhook on this machine;
+run it after any change to `receivers.php`.
 
 ### Order of checks in `form.php`
 
@@ -410,13 +430,16 @@ delivery is tested on the hosting after upload.
 3. **Origin/Referer** — the request comes from our domain, with or without
    `www.` (against abuse from other sites in a browser; a script outside a
    browser fakes the header — so this is not the main defence);
-4. **file** — size, non-empty, extension, signature;
-5. **rate limit** — one request per IP per `form.rateLimitSeconds` (after the
+4. **required fields** — a name and a phone with at least `form.phone.digits`
+   digits, as the browser checks (a script skips the browser);
+5. **file** — size, non-empty, extension, signature;
+6. **rate limit** — one request per IP per `form.rateLimitSeconds` (after the
    file, so a file mistake doesn't block a retry). Behind Cloudflare or another
    proxy set `form.clientIpHeader` (`'CF-Connecting-IP'`), or every visitor
    behind one proxy edge shares a single limit — but only when the proxy is
    really there: otherwise the header is the visitor's to fake;
-6. **credentials** — only now, so a bot never learns whether the form is configured.
+7. **credentials** — only now, so a bot never learns whether the form is configured;
+8. **delivery** — to every configured receiver; sent when at least one took it.
 
 Three things that are easy to break again:
 
@@ -477,8 +500,12 @@ Unreachable here:
 In the changelog, one line is enough: "npm audit: 4 moderate (css-what via
 svgo), assessed in CLAUDE.md — unreachable". The assessment stops holding when
 the project imports SVGs as components from a source it doesn't control, when
-a new advisory appears in this chain, or when an astro 7.x release moves
-`svgo` past the fix — then take that release (rule 6, step 3).
+a new advisory appears in this chain, or when the fix becomes reachable
+without a major jump — `css-what` 8.1.0 has it, but `svgo` 4.1.0 still asks
+for `css-what` ^7, so it waits for a `svgo` (and an astro 7.x) release that
+takes ^8.1; then `npm audit fix` or that astro release closes it (rule 6,
+steps 2–3). Never force it with npm `overrides`: that is a major jump inside
+`svgo` nobody tested.
 
 If the audit ever shows a finding that can't be closed: there is no SSR, no
 adapter, no server islands, no `astro:assets` and no user input in rendering
@@ -489,9 +516,10 @@ here. Added any of these — the previous assessment no longer holds.
 `npm run check` (`tools/check.mjs`) reads the built `dist/` and fails if
 something that must not reach the client is left: scaffold placeholder values,
 `data-demo-content`, a missing OG image, a page without `canonical`, a
-`SITE.url` written with `www.` (`.htaccess` makes the bare domain canonical), broken
+`SITE.url` written with `www.` (`.htaccess` makes the bare domain canonical),
+an unknown or impossible `SITE.form.receivers` setup, broken
 `ld+json`, a duplicate `id`, a broken local link, `robots.txt` without
-`Sitemap:`, missing `form.php` / `form.limits.json` / `.htaccess`, `.env` in
+`Sitemap:`, missing `form.php` / `receivers.php` / `form.limits.json` / `.htaccess`, `.env` in
 the build, the scaffold's favicons, a file under `assets/` that nothing refers
 to, a `<details>` without `data-accordion`, a text color below 4.5:1 on its
 background (computed from `src/styles/base/variables.css`), and English

@@ -231,7 +231,8 @@ Which fit this business's idea? Build `docs/design/system.md` in the format of
   comes from (≥ 2) or "own". If a pattern you are about to write matches one
   reference's block closely, change it until it doesn't — or drop it.
 - **Imagery** (with 5–8 stock search queries if stock is allowed), **motion**,
-  the **page plan** using only content the brief has, the **phone**, and what
+  the **page plan** using only content the brief has (anchors stay
+  English: `faq`, `contacts` are fixed — `_SYSTEM.md` §9), the **phone**, and what
   you **rejected**.
 
 The scaffold's sections (`Hero`, `Cards`, `Steps`, `Faq`, `Gallery`,
