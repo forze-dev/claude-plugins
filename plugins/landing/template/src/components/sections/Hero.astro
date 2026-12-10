@@ -11,6 +11,7 @@
  *   image    — { src, alt, width, height } — optional
  */
 import { SITE } from '../../site.config.js';
+import Icon from '../Icon.astro';
 
 import '../../styles/sections/hero.css';
 
@@ -46,7 +47,7 @@ const { ui } = SITE;
 								rel={messenger.href.startsWith('http') ? 'noopener nofollow' : undefined}
 								aria-label={`${ui.messageOn} ${messenger.name}`}
 							>
-								<img src={messenger.icon} alt="" width="36" height="36" aria-hidden="true" />
+								<Icon src={messenger.icon} />
 							</a>
 						</li>
 					))}

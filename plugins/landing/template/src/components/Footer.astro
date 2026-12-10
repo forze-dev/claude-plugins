@@ -11,6 +11,7 @@
  * from the config only.
  */
 import { SITE, isPlace, formatAddress } from '../site.config.js';
+import Icon from './Icon.astro';
 import { ids } from '../lib/schema.js';
 import Logo from './Logo.astro';
 
@@ -83,7 +84,7 @@ const addressText = formatAddress();
 							rel={messenger.href.startsWith('http') ? 'noopener nofollow' : undefined}
 							aria-label={`${ui.messageOn} ${messenger.name}`}
 						>
-							<img src={messenger.icon} alt="" width="36" height="36" aria-hidden="true" />
+							<Icon src={messenger.icon} />
 						</a>
 					))}
 				</div>
@@ -93,7 +94,7 @@ const addressText = formatAddress();
 				<h2 class="footer__title">{ui.footerContacts}</h2>
 				<ul class="footer__contact" role="list">
 					<li class="footer__contact-item">
-						<img src="/assets/icons/email.svg" alt="" width="20" height="20" aria-hidden="true" />
+						<Icon src="/assets/icons/email.svg" size={20} />
 						{/*
 							A meta, not itemprop on the link: on an <a> microdata takes the href,
 							so the value would be "mailto:…" while JSON-LD has the bare address.
@@ -103,7 +104,7 @@ const addressText = formatAddress();
 					</li>
 					{contacts.phones.map((phone) => (
 						<li class="footer__contact-item">
-							<img src="/assets/icons/phone.svg" alt="" width="20" height="20" aria-hidden="true" />
+							<Icon src="/assets/icons/phone.svg" size={20} />
 							{/* E.164 in a meta, not the visible text: that way the value matches the JSON-LD. */}
 							<meta itemprop="telephone" content={phone.href} />
 							<a href={`tel:${phone.href}`}>{phone.display}</a>
@@ -111,7 +112,7 @@ const addressText = formatAddress();
 					))}
 					{address && (
 						<li class="footer__contact-item">
-							<img src="/assets/icons/pin.svg" alt="" width="20" height="20" aria-hidden="true" />
+							<Icon src="/assets/icons/pin.svg" size={20} />
 							<span itemprop="address" itemscope itemtype="https://schema.org/PostalAddress">
 								<meta itemprop="streetAddress" content={address.street} />
 								<meta itemprop="addressLocality" content={address.locality} />

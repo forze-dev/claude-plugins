@@ -103,14 +103,13 @@
 	opacity: 0.75;
 }
 
-.icon-link img,
+.icon-link .icon,
 .icon-link svg {
 	width: var(--icon-size);
 	height: var(--icon-size);
 }
 
-/* On the accent ground: the icon files use currentColor, which an <img>
-   renders black — turn them white. */
-.icon-link--on-accent img {
-	filter: brightness(0) invert(1);
+/* On the footer's ground: the icon takes the text color there (Icon.astro). */
+.icon-link--on-accent {
+	color: var(--on-dark);
 }

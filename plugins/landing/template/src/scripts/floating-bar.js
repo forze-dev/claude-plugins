@@ -21,14 +21,13 @@ export function initFloatingBar() {
 
 	bar.innerHTML = SITE.messengers
 		.map((messenger) => {
-			const color = messenger.brand || 'var(--accent)';
 			// viber:// links must not open with target=_blank — that breaks the hand-off to the app.
 			const isWebLink = messenger.href.startsWith('http');
 			const linkAttrs = isWebLink ? ' target="_blank" rel="noopener nofollow"' : '';
 
 			return `
-				<a class="floating-bar__link" href="${messenger.href}" style="--brand:${color}"${linkAttrs} aria-label="${SITE.ui.messageOn} ${messenger.name}">
-					<img class="floating-bar__icon" src="${messenger.icon}" alt="" width="24" height="24" aria-hidden="true">
+				<a class="floating-bar__link" href="${messenger.href}"${linkAttrs} aria-label="${SITE.ui.messageOn} ${messenger.name}">
+					<span class="icon floating-bar__icon" style="--icon: url(${messenger.icon})" aria-hidden="true"></span>
 					<span class="floating-bar__text">
 						<span>${SITE.ui.messageOn}</span>
 						<strong>${messenger.name}</strong>

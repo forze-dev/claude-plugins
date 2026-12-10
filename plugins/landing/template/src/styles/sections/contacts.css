@@ -30,7 +30,7 @@
 	align-items: start;
 }
 
-.contacts-item > img {
+.contacts-item > .icon {
 	margin-top: 3px;
 }
 

@@ -1,0 +1,15 @@
+/**
+ * Icons (src/components/Icon.astro): the SVG file is a mask, the color is
+ * the parent's `color`. Never an `<img>` for an icon — an image can't take
+ * the palette.
+ */
+
+.icon {
+	display: inline-block;
+	flex-shrink: 0;
+	width: var(--icon-box, 1.25em);
+	height: var(--icon-box, 1.25em);
+	background-color: currentColor;
+	-webkit-mask: var(--icon) center / contain no-repeat;
+	mask: var(--icon) center / contain no-repeat;
+}

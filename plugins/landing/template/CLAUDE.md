@@ -85,7 +85,11 @@ Simple Icons (CC0), interface icons from one open set (Lucide, Tabler,
 Phosphor, Heroicons) — downloaded SVG, never drawn by hand. The scaffold
 ships Lucide (`phone`, `email`, `pin`, `clock`, `attach`, `attached-file` in
 `public/assets/icons/`, the close and check marks inline); a system that picks
-another set replaces them under the same file names. An icon that is a
+another set replaces them under the same file names. In the markup an icon
+is `<Icon src="/assets/icons/….svg" size={24} />` (`src/components/Icon.astro`):
+the file is a mask painted in the text color around it, so it follows the
+palette on any ground and takes hover colors. Never an `<img>` for an icon —
+an image renders the file black and can't be recolored. An icon that is a
 link (messengers, socials) is the icon alone at `--icon-size` (36–40px) with
 the `icon-link` class — no circle, background, padding or border around it
 (`docs/design/rules.md` §8). After adding or changing any icon,
@@ -320,6 +324,14 @@ the same arrays the page renders. Never type a value into an `itemprop` by hand.
 | Client-side behaviour | `src/scripts/` |
 | Shape of structured data | `src/lib/schema.js` |
 | Apache rules | `server/htaccess.template` (not `dist/.htaccess`) |
+
+The scaffold's base and component CSS sit in two cascade layers
+(`src/styles/main.css`); section, page and project CSS is unlayered and so
+**always wins** over them, whatever order the files are bundled in. To
+restyle a `.btn`, a form field or the footer for one section, write the rule
+in that section's CSS — no `!important`, no doubled classes. The floating
+messenger bar on phones uses the accent (`--floating-bar-bg`,
+`--floating-bar-ink`), not the messengers' brand colors.
 
 ## Adding a page
 

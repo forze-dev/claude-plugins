@@ -75,6 +75,12 @@
 	white-space: nowrap;
 }
 
+/* The name alone is the whole logo: it is set larger than next to a mark —
+   --logo-wordmark-size, set by the design system. */
+.header__logo--wordmark {
+	font-size: var(--logo-wordmark-size);
+}
+
 .header__logo svg {
 	width: 32px;
 	height: 32px;

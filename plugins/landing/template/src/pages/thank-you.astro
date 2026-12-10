@@ -8,6 +8,7 @@
  * client actually committed to one.
  */
 import Bare from '../layouts/Bare.astro';
+import Icon from '../components/Icon.astro';
 import Logo from '../components/Logo.astro';
 import { SITE } from '../site.config.js';
 
@@ -54,7 +55,7 @@ const phone = SITE.contacts.phones[0];
 								rel={messenger.href.startsWith('http') ? 'noopener nofollow' : undefined}
 								aria-label={`${SITE.ui.messageOn} ${messenger.name}`}
 							>
-								<img src={messenger.icon} alt="" width="36" height="36" aria-hidden="true" />
+								<Icon src={messenger.icon} />
 							</a>
 						))}
 					</div>

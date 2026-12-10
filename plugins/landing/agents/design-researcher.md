@@ -142,6 +142,8 @@ Land-book, CSS Design Awards and Godly refuse automated visits too — in
 Chrome (B) they may open; without it, skip them.
 
 Use **at least 3 galleries**, and take **at most 3 references from any one**.
+A strong site the cap leaves out is not lost: note it in `research.md` under
+"Also seen" — and open one more gallery instead of stopping at the cap.
 When the niche itself has few strong sites in the galleries, widen to
 adjacent topics with the same feeling — craft, food, interiors, hospitality,
 fashion and lifestyle brands, architecture — **never lower the bar.**
@@ -196,7 +198,7 @@ first screens (paths) — the critic compares ours with them.
 and looked at**, from at least 3 sources among Dribbble/Behance/Pinterest (if Chrome is
 available) and the galleries, plus the niche. Fewer than 8 is
 not a finished research — say so plainly in the final message, with what you
-tried.
+tried. Aim for 10: 8 is the floor, not the target.
 
 For each kept site, write down in one line each:
 - what it does well, as a **principle** (a rule you could apply to a
@@ -244,7 +246,12 @@ Respect rule 1 of the skill: nothing in the system may need a fact the brief
 doesn't have. A wall of client logos with no client logos is not a pattern.
 
 Check the system against `rules.md` — §2 (synthesis), §4 (composition) and
-§12 (the stop list) — before you hand it over. Set **Status: proposed**.
+§12 (the stop list) — before you hand it over. Walk the **page plan** row by
+row as a visitor scrolling it: two neighbouring sections never share a
+pattern or a ground, and no two text-only sections follow each other (a
+list of reviews next to a list of questions is a wall of text — give one of
+them the visual, or put another section between them). Fix the plan, not
+the page later: the critic catches it only after it is built. Set **Status: proposed**.
 
 ## Output
 

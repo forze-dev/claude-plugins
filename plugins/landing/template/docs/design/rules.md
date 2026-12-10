@@ -216,7 +216,15 @@ pieces from three different kits.
 - **Stock never poses as the client's own** premises, team or work: it shows
   the craft, the material, the mood. Alt text describes what is in the photo.
 - **One look across the set**: the same color temperature and treatment, as
-  the system describes.
+  the system describes. It is **chosen**, not made: pick shots in one light
+  (warm daylight, or cool, never both), the subject's details rather than
+  finished interiors, and reject a candidate that doesn't sit with the rest
+  — free stock always has another. When one photo is close but slightly off,
+  one global correction for that whole file is allowed (white balance,
+  exposure, a touch of saturation — `sharp`'s `modulate`/`tint` in the
+  conversion script, recorded in `media-sources.md`); never a filter,
+  overlay or tint that changes what the photo shows, and never on the first
+  screen's photo (§3) — that one is chosen bright and right as it is.
 - **Crop with intent**: never cut a face at the eyes or chin; check both
   widths.
 - **Weight**: WebP, ≤ 250 KB full width, ≤ 120 KB tile; `width`/`height` set;

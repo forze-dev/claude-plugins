@@ -95,6 +95,8 @@
 	--fz-3xl: 2.375rem;   /* 38px — h2 */
 	--fz-4xl: 3rem;       /* 48px */
 	--fz-5xl: 3.75rem;    /* 60px — h1 */
+	/** The header's wordmark when there is no mark (SITE.logo: 'wordmark'). */
+	--logo-wordmark-size: var(--fz-xl);
 
 	--lh-tight: 1.08;
 	--lh-snug: 1.25;

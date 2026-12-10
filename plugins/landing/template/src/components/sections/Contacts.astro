@@ -9,6 +9,7 @@
  * site.config.js.
  */
 import { SITE, isPlace, formatAddress } from '../../site.config.js';
+import Icon from '../Icon.astro';
 import RequestForm from '../RequestForm.astro';
 
 import '../../styles/sections/contacts.css';
@@ -27,7 +28,7 @@ const fullAddress = formatAddress();
 			<ul class="contacts-list" role="list">
 				{contacts.phones.map((phone) => (
 					<li class="contacts-item">
-						<img src="/assets/icons/phone.svg" alt="" width="24" height="24" aria-hidden="true" />
+						<Icon src="/assets/icons/phone.svg" size={24} />
 						<div>
 							<span class="contacts-item__label">{ui.formPhone}</span>
 							<a href={`tel:${phone.href}`}>{phone.display}</a>
@@ -35,7 +36,7 @@ const fullAddress = formatAddress();
 					</li>
 				))}
 				<li class="contacts-item">
-					<img src="/assets/icons/email.svg" alt="" width="24" height="24" aria-hidden="true" />
+					<Icon src="/assets/icons/email.svg" size={24} />
 					<div>
 						<span class="contacts-item__label">{ui.email}</span>
 						<a href={`mailto:${contacts.email}`}>{contacts.email}</a>
@@ -43,7 +44,7 @@ const fullAddress = formatAddress();
 				</li>
 				{fullAddress && (
 					<li class="contacts-item">
-						<img src="/assets/icons/pin.svg" alt="" width="24" height="24" aria-hidden="true" />
+						<Icon src="/assets/icons/pin.svg" size={24} />
 						<div>
 							<span class="contacts-item__label">{ui.address}</span>
 							<span>{fullAddress}</span>
@@ -52,7 +53,7 @@ const fullAddress = formatAddress();
 				)}
 				{isPlace && contacts.hours.length > 0 && (
 					<li class="contacts-item">
-						<img src="/assets/icons/clock.svg" alt="" width="24" height="24" aria-hidden="true" />
+						<Icon src="/assets/icons/clock.svg" size={24} />
 						<div>
 							<span class="contacts-item__label">{ui.footerHours}</span>
 							{contacts.hours.map((entry) => <span>{entry.label}</span>)}
@@ -72,7 +73,7 @@ const fullAddress = formatAddress();
 								rel={messenger.href.startsWith('http') ? 'noopener nofollow' : undefined}
 								aria-label={`${ui.messageOn} ${messenger.name}`}
 							>
-								<img src={messenger.icon} alt="" width="36" height="36" aria-hidden="true" />
+								<Icon src={messenger.icon} />
 							</a>
 						</li>
 					))}

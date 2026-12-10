@@ -7,20 +7,31 @@
  * uses is built. A page's own styles are imported by the page.
  */
 
+/*
+ * Cascade layers: the scaffold's base and components sit in two layers, and
+ * everything else — section styles, page styles, what a project adds — is
+ * unlayered, so it ALWAYS wins over them, whatever order Vite bundles the
+ * files in and whatever the specificity. A section that restyles a .btn or
+ * a .form__input only has to say so; it never fights `.btn` for the last
+ * word. Inside the layers the order is the import order below, as before.
+ */
+@layer scaffold-base, scaffold-components;
+
 /* Base. The font first: @font-face must be declared before use. */
 @import url('./base/fonts.css');
-@import url('./base/variables.css');
-@import url('./base/reset.css');
-@import url('./base/typography.css');
-@import url('./base/utilities.css');
+@import url('./base/variables.css') layer(scaffold-base);
+@import url('./base/reset.css') layer(scaffold-base);
+@import url('./base/typography.css') layer(scaffold-base);
+@import url('./base/utilities.css') layer(scaffold-base);
 
 /* Components present on every page or usable on any */
-@import url('./components/button.css');
-@import url('./components/header.css');
-@import url('./components/footer.css');
-@import url('./components/form.css');
-@import url('./components/modal.css');
-@import url('./components/floating-bar.css');
-@import url('./components/gallery.css');
-@import url('./components/faq.css');
-@import url('./components/breadcrumbs.css');
+@import url('./components/icon.css') layer(scaffold-components);
+@import url('./components/button.css') layer(scaffold-components);
+@import url('./components/header.css') layer(scaffold-components);
+@import url('./components/footer.css') layer(scaffold-components);
+@import url('./components/form.css') layer(scaffold-components);
+@import url('./components/modal.css') layer(scaffold-components);
+@import url('./components/floating-bar.css') layer(scaffold-components);
+@import url('./components/gallery.css') layer(scaffold-components);
+@import url('./components/faq.css') layer(scaffold-components);
+@import url('./components/breadcrumbs.css') layer(scaffold-components);

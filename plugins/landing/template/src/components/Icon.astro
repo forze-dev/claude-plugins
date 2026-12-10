@@ -1,0 +1,18 @@
+---
+/**
+ * An SVG icon from `public/assets/icons/`, painted in the text color around
+ * it. An `<img>` can't take `currentColor` — it renders the file black on
+ * any ground, and the palette had to be faked with filters. Here the file is
+ * a mask over `currentColor`: the icon is the `color` of its parent, so it
+ * follows the design system on light and dark grounds alike, and hover
+ * colors apply to it.
+ *
+ * `size` — the box in px (the file scales to it). Without it the box is
+ * `1.25em`, or whatever the parent's CSS gives `.icon` (`.icon-link` uses
+ * `--icon-size`).
+ */
+const { src, size, class: className } = Astro.props;
+const style = `--icon: url(${src});${size ? ` --icon-box: ${size}px;` : ''}`;
+---
+
+<span class:list={['icon', className]} style={style} aria-hidden="true"></span>

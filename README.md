@@ -1,6 +1,6 @@
 # forze — Claude Code plugins for client websites
 
-![landing version](https://img.shields.io/badge/landing-0.5.1-1f6feb)
+![landing version](https://img.shields.io/badge/landing-0.5.2-1f6feb)
 ![license](https://img.shields.io/badge/license-MIT-green)
 ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757)
 

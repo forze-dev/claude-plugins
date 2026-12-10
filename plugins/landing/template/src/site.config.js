@@ -152,8 +152,8 @@ export const SITE = {
 	 * use (`npm run check` fails on an unreferenced asset).
 	 */
 	messengers: [
-		{ id: 'telegram', name: 'Telegram', href: 'https://t.me/example', icon: '/assets/icons/telegram.svg', brand: '#229ED9' },
-		{ id: 'whatsapp', name: 'WhatsApp', href: `https://wa.me/${digitsOf(PHONES[0])}`, icon: '/assets/icons/whatsapp.svg', brand: '#25D366' },
+		{ id: 'telegram', name: 'Telegram', href: 'https://t.me/example', icon: '/assets/icons/telegram.svg' },
+		{ id: 'whatsapp', name: 'WhatsApp', href: `https://wa.me/${digitsOf(PHONES[0])}`, icon: '/assets/icons/whatsapp.svg' },
 	],
 
 	/**

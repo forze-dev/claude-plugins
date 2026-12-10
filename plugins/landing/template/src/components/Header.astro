@@ -7,6 +7,7 @@
  * results, and a second description without signal is just noise.
  */
 import { SITE } from '../site.config.js';
+import Icon from './Icon.astro';
 import Logo from './Logo.astro';
 
 const { ui } = SITE;
@@ -16,7 +17,7 @@ const { overlay = false } = Astro.props;
 
 <header class:list={['header', overlay && 'header--overlay']}>
 	<div class="container header__inner">
-		<a class="header__logo" href="/" aria-label={`${SITE.name} — ${ui.home}`}>
+		<a class:list={['header__logo', SITE.logo === 'wordmark' && 'header__logo--wordmark']} href="/" aria-label={`${SITE.name} — ${ui.home}`}>
 			{SITE.logo !== 'wordmark' && <Logo />}
 			{SITE.shortName}
 		</a>
@@ -39,7 +40,7 @@ const { overlay = false } = Astro.props;
 						rel={messenger.href.startsWith('http') ? 'noopener nofollow' : undefined}
 						aria-label={`${ui.messageOn} ${messenger.name}`}
 					>
-						<img src={messenger.icon} alt="" width="36" height="36" aria-hidden="true" />
+						<Icon src={messenger.icon} />
 					</a>
 				))}
 			</div>

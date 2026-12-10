@@ -45,8 +45,13 @@
 	color: var(--on-dark-muted);
 }
 
+/* A small label above a list, not a heading to look at: the text face. An h2
+   would otherwise take --font-display, and a display face at 14px (a thin
+   serif, a condensed grotesque) turns to dust. */
 .footer__title {
 	margin-bottom: var(--space-4);
+	font-family: var(--font-sans);
+	letter-spacing: var(--tracking-normal);
 	font-size: var(--fz-sm);
 	font-weight: var(--fw-strong);
 	color: var(--on-accent);
@@ -89,13 +94,12 @@
 	color: var(--on-dark-muted);
 }
 
-.footer__contact-item img {
+.footer__contact-item .icon {
 	width: 20px;
 	height: 20px;
 	margin-top: 2px;
+	color: var(--on-dark);
 	opacity: 0.6;
-	/* The icon set uses currentColor; invert it for the dark footer. */
-	filter: brightness(0) invert(1);
 }
 
 .footer__contact-item a {

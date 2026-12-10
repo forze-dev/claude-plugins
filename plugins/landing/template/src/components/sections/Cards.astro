@@ -10,6 +10,7 @@
  * `columns`: 2 or 3.
  */
 import Section from './Section.astro';
+import Icon from '../Icon.astro';
 
 import '../../styles/sections/cards.css';
 
@@ -20,7 +21,7 @@ const { id, title, lead, items, columns = 3, surface = false } = Astro.props;
 	<ul class={`grid grid--${columns} cards`} role="list">
 		{items.map((item) => (
 			<li class="panel card">
-				{item.icon && <img class="card__icon" src={item.icon} alt="" width="32" height="32" aria-hidden="true" />}
+				{item.icon && <Icon class="card__icon" src={item.icon} size={32} />}
 				<h3>{item.title}</h3>
 				<p set:html={item.body}></p>
 				{item.price && <p class="card__price">{item.price}</p>}

@@ -1,8 +1,10 @@
 /**
  * The mobile messenger bar, rendered by scripts/floating-bar.js.
  *
- * Each link carries its own --brand color so channels stay recognizable;
- * this is the only place in the scaffold that steps outside the palette.
+ * In the site's palette: the accent, like every other call to action. Brand
+ * colors of the messengers (Telegram blue, Viber violet…) shouted next to any
+ * design system; the icon and the name already say which channel it is.
+ * A system that wants another fill sets --floating-bar-bg / --floating-bar-ink.
  */
 
 .floating-bar {
@@ -30,8 +32,8 @@
 	min-height: 48px;
 	padding-inline: var(--space-3);
 	border-radius: var(--radius-control);
-	background: var(--brand, var(--accent));
-	color: #ffffff;
+	background: var(--floating-bar-bg, var(--accent));
+	color: var(--floating-bar-ink, var(--on-accent));
 	text-decoration: none;
 	box-shadow: var(--shadow-raised);
 	transition: filter var(--duration-fast) var(--ease);
@@ -45,8 +47,6 @@
 	width: 24px;
 	height: 24px;
 	flex-shrink: 0;
-	/* The icons use currentColor; on a brand fill we make them white. */
-	filter: brightness(0) invert(1);
 }
 
 .floating-bar__text {

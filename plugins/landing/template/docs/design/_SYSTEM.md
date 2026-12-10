@@ -44,7 +44,8 @@ tables below.
 
 Weights — only ones the files have (`npm run check` fails a faked one):
 `--fw-heading-1` = …, `--fw-heading` = … (display face); `--fw-bold` = …,
-`--fw-strong` = …, `--fw-medium` = … (text face).
+`--fw-strong` = …, `--fw-medium` = … (text face). With `SITE.logo: 'wordmark'`, the
+header name's size: `--logo-wordmark-size` = ….
 
 Numerals: lining / old-style, tabular where prices align.
 

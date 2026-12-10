@@ -310,10 +310,12 @@ the client's text in it. Rules: `docs/design/rules.md` in the project.
    person allowed stock: list what you will download (subject, site, how
    many) and get a yes; then take them only from Unsplash or Pexels, under
    their own license (commercial use, no attribution required), one consistent
-   look across the set, per §7 of `rules.md`. How, without API keys:
+   look across the set, per §7 of `rules.md` — choose shots in one light,
+   and replace one that doesn't match rather than filter it. How, without API keys:
    find candidates with web search (`site:unsplash.com/photos <subject>`,
-   `site:pexels.com/photo <subject>`), open each photo's page with web fetch
-   and **look at the photo** before choosing; download the image file itself —
+   `site:pexels.com/photo <subject>`), open each photo's page with the
+   **WebFetch tool** (a plain `curl` of an Unsplash page gets a "Checking your
+   browser" screen instead) and **look at the photo** before choosing; download the image file itself —
    Unsplash: the `https://images.unsplash.com/photo-…` address from the page
    with `?w=2400&q=80&fm=jpg`; Pexels:
    `https://images.pexels.com/photos/<id>/pexels-photo-<id>.jpeg?w=2400`.
@@ -385,7 +387,9 @@ Task stages one by one, **sequentially**. After each:
 2. a check by the **`landing:verifier`** agent — give it the project path,
    the task file and the stage number; it changes nothing, it only reports.
    It runs **before** this stage's changelog entry and commit, so it does not
-   expect them yet.
+   expect them yet — but it does expect every **earlier** stage's entry:
+   write each stage's entry right after its check (step 4), never several at
+   the end.
    Fix its `FAIL`s before moving on. Verify fixes against the files, not
    against your own account of them;
 3. **after any stage that changes how the page looks** (config and tokens,
