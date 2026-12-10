@@ -10,7 +10,7 @@ the rest has a sensible default the person only confirms.
 | --- | --- | --- |
 | Business name **[req.]** | `name` | as the client wants to appear in search |
 | Short name | `shortName` | ≤ 14 characters, for the header and the home screen |
-| Domain **[req.]** | `url` | no trailing slash; without a domain there is no canonical and no sitemap |
+| Domain **[req.]** | `url` | `https://`, no trailing slash, **no `www.`** — the `.htaccess` makes the bare domain canonical and redirects www to it; without a domain there is no canonical and no sitemap |
 | One- or two-sentence description **[req.]** | `description` | 120–160 characters; goes into search and the footer |
 | Site language | `lang`, `locale`, `messages`, `ui` | default — the language of the materials |
 | Business type | `businessType` | has an address visitors come to → `LocalBusiness` or a subtype (`Dentist`, `Restaurant`, `BeautySalon`, `AutoRepair`…); travels to the customer (cleaning, repairs) → still `LocalBusiness` or a subtype (`HomeAndConstructionBusiness`, `ProfessionalService`…) + `areaServed`; online only → `Organization` |
@@ -57,6 +57,7 @@ the rest has a sensible default the person only confirms.
 | What | Note |
 | --- | --- |
 | Hosting | cPanel / another Apache with PHP 8.1+. Any other hosting type is outside this skill's scope |
+| Cloudflare or another proxy in front of the site? | if yes — `SITE.form.clientIpHeader: 'CF-Connecting-IP'` (or the proxy's own header), so visitors don't share one rate limit; and the "Flexible" SSL note in `server/htaccess.template`. Not sure — leave `null` |
 | Lead receiver | Telegram (built in). Anything else — see `receivers.md` |
 | Bot and chat id ready? | If not — give the instructions from `receivers.md`; the person enters the values in `.env` |
 | Analytics | GTM id (`GTM-…`) or GA4 (`G-…`) or nothing |

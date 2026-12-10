@@ -138,6 +138,19 @@ if (!homeCanonical) {
 	}
 }
 
+/**
+ * `.htaccess` sends every www request to the bare domain with a 301. A www
+ * SITE.url would make every canonical and sitemap URL a redirect — search
+ * engines are told to index an address that never answers 200.
+ */
+if (siteOrigin && /^www\./i.test(new URL(siteOrigin).hostname)) {
+	error(
+		'src/site.config.js',
+		`SITE.url is ${siteOrigin}, but .htaccess redirects www to the bare domain — every canonical and sitemap URL would be a redirect`,
+		`write SITE.url without www: ${siteOrigin.replace(/:\/\/www\./i, '://')}`
+	);
+}
+
 if (!files.includes('robots.txt')) {
 	error('dist/robots.txt', 'file is missing', 'check src/pages/robots.txt.js');
 } else {

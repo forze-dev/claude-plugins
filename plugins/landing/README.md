@@ -57,20 +57,29 @@ review that isn't in the materials is asked for, not guessed.
 - PHP 8.1+ locally is optional (to test the form before upload).
 - Chrome, Edge or Chromium installed is recommended: design research and
   review take screenshots with it (headless).
-- Hosting: Apache + PHP 8.1+ (cPanel or any shared hosting). Not for
+- Hosting: Apache + PHP 8.1+ (cPanel or any shared hosting) with SSL. Not for
   Vercel/Netlify-style static hosts — the form needs PHP.
+- The site address is the domain without `www` (`www` and `http` redirect to
+  it; `npm run check` refuses a `www` address). Behind Cloudflare, set
+  `SITE.form.clientIpHeader: 'CF-Connecting-IP'` so visitors don't share one
+  rate limit.
 
 ## What the plugin runs, sends and fetches
 
 Everything runs on your machine. The plugin collects no data and has no
-telemetry. In full:
+telemetry. The fixed hosts it reaches are declared under `network.hosts` in
+`.claude-plugin/plugin.json`; design research also opens the reference sites
+it picks, which can't be listed in advance. In full:
 
 - **Hook** — `hooks/guard.mjs` runs with Node before every file edit and shell
   command in a Claude Code session. It reads only the tool call it is given and
   checks for a `.forze/landing.json` marker in the project. In a project created
-  by this plugin it blocks: edits inside `dist/` and `release/`, `.env` files in
-  `public/`, `npm audit fix --force`, and a bare `npm install`. Everywhere else
-  it does nothing. It makes no network requests and writes nothing.
+  by this plugin it blocks: edits inside `dist/` and `release/` (also the
+  usual shell writes there — a redirect, `tee`, `sed -i`, PowerShell's
+  `Set-Content`/`Out-File`), `.env` files in `public/`, `npm audit fix --force`,
+  and a bare `npm install`. It is a safety net, not a sandbox: a script can
+  still write anywhere. Everywhere else it does nothing. It makes no network
+  requests and writes nothing.
 - **Skill scripts** (run when the skill tells Claude to): `doctor.mjs` reads the
   installed versions of Node, npm, PHP and git; `scaffold.mjs` copies
   `template/` into the new project folder you name. Neither touches the network.

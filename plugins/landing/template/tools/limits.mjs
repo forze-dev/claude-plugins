@@ -24,6 +24,7 @@ export function formLimits() {
 		signatures: SITE.form.signatures,
 		minFillSeconds: SITE.form.minFillSeconds,
 		rateLimitSeconds: SITE.form.rateLimitSeconds,
+		clientIpHeader: SITE.form.clientIpHeader ?? null,
 		maxFieldLength: SITE.form.maxFieldLength,
 		telegramTextLimit: SITE.form.telegramTextLimit,
 		telegramCaptionLimit: SITE.form.telegramCaptionLimit,

@@ -149,7 +149,15 @@ function origin_allowed(string $siteUrl): bool
 
     $siteHost = parse_url($siteUrl, PHP_URL_HOST);
 
-    if ($host === $siteHost || $host === 'www.' . $siteHost) {
+    // `www.` is dropped on BOTH sides. .htaccess redirects www to the bare
+    // domain, so the browser normally sends the bare host; comparing it only
+    // with SITE.url's host and with `www.` + that host used to reject every
+    // request on a site whose SITE.url was written with www (`www.www.…`).
+    // `npm run check` now refuses a www SITE.url; this keeps the form working
+    // even if that check is skipped.
+    $bare = static fn (string $value): string => preg_replace('/^www\./i', '', strtolower($value));
+
+    if (is_string($siteHost) && $siteHost !== '' && $bare($host) === $bare($siteHost)) {
         return true;
     }
 
@@ -180,6 +188,32 @@ function home_dir(): string
 }
 
 /**
+ * The visitor's address for the rate limit.
+ *
+ * Behind a proxy (Cloudflare and the like) REMOTE_ADDR is the proxy's edge
+ * address, shared by many visitors at once: one request from anyone would make
+ * everyone behind the same edge wait — real customers got 429. Such a proxy
+ * passes the real address in a header, named in `SITE.form.clientIpHeader`
+ * (`CF-Connecting-IP` for Cloudflare).
+ *
+ * Off by default, and set it ONLY when the site really sits behind that proxy:
+ * without the proxy anyone can send the header with any value and dodge the
+ * limit. A header that isn't a valid IP is ignored.
+ */
+function client_ip(?string $header): string
+{
+    if (is_string($header) && $header !== '') {
+        $key = 'HTTP_' . strtoupper(str_replace('-', '_', $header));
+        $value = trim((string) ($_SERVER[$key] ?? ''));
+        if (filter_var($value, FILTER_VALIDATE_IP) !== false) {
+            return $value;
+        }
+    }
+
+    return (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+}
+
+/**
  * One marker per IP in the system temp folder; no database needed.
  *
  * Errors are NOT suppressed: there used to be an `@touch` here, and on a host
@@ -190,14 +224,13 @@ function home_dir(): string
  * forever. This is a speed bump, not a wall: there is no locking between
  * parallel requests, so two simultaneous ones both get through.
  */
-function enforce_rate_limit(int $seconds): void
+function enforce_rate_limit(int $seconds, string $ip): void
 {
     $dir = sys_get_temp_dir();
     if (!is_dir($dir) || !is_writable($dir)) {
         fail(500, 'The form cannot enforce its rate limit: the temp directory is not writable.');
     }
 
-    $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
     $marker = $dir . '/form-' . hash('sha256', $ip) . '.txt';
 
     clearstatcache(true, $marker);
@@ -347,7 +380,10 @@ if ($hasFile) {
  * wrong file type would be rejected, fix it — and hit "wait 20 seconds" for a
  * request that never went anywhere.
  */
-enforce_rate_limit((int) ($LIMITS['rateLimitSeconds'] ?? 20));
+enforce_rate_limit(
+    (int) ($LIMITS['rateLimitSeconds'] ?? 20),
+    client_ip(isset($LIMITS['clientIpHeader']) && is_string($LIMITS['clientIpHeader']) ? $LIMITS['clientIpHeader'] : null)
+);
 
 /* ----------------------------------------------------------------- message */
 

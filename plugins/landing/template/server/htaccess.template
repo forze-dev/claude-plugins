@@ -16,6 +16,12 @@ RewriteEngine On
 # Without it the site would redirect to an https that doesn't exist. If the site
 # is behind Cloudflare in "Flexible" mode, replace the HTTPS condition with
 # `RewriteCond %{HTTP:X-Forwarded-Proto} !https`, or you get an endless redirect.
+#
+# Behind Cloudflare (or any proxy) also set `SITE.form.clientIpHeader:
+# 'CF-Connecting-IP'` in src/site.config.js: otherwise the form sees the
+# proxy's address, and all visitors behind one edge share one rate limit.
+#
+# SITE.url is written WITHOUT www: this rule makes the bare domain canonical.
 RewriteCond %{HTTPS} off [OR]
 RewriteCond %{HTTP_HOST} ^www\. [NC]
 RewriteCond %{HTTP_HOST} ^(?:www\.)?(.+)$ [NC]
@@ -87,7 +93,12 @@ RewriteRule ^(.+?)/?$ $1.html [L]
 	# often has a subdomain without a certificate (cpanel., webmail., mail.), and
 	# the directive would lock it out for good in every browser. `preload` even
 	# more so: it is practically irreversible.
-	Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS
+	#
+	# No `env=HTTPS` condition: mod_headers only sees an HTTPS variable where
+	# mod_ssl exports it (SSLOptions +StdEnvVars), so on many hosts the header was
+	# silently never sent. Sending it always is safe: browsers ignore HSTS on
+	# plain HTTP, and every HTTP request is redirected to https above anyway.
+	Header always set Strict-Transport-Security "max-age=31536000"
 
 	Header set Permissions-Policy "geolocation=(), camera=(), microphone=(), payment=(), usb=(), magnetometer=(), gyroscope=()"
 </IfModule>

@@ -55,7 +55,8 @@ than the form limit (20M and 21M by default) → Apply.
 
 ## Check
 
-1. Open the site at `http://domain` — it must redirect to `https://domain`.
+1. Open the site at `http://domain` and at `https://www.domain` — both must
+   redirect to `https://domain`.
 2. Open `https://domain/privacy-policy` — the page exists.
 3. Open `https://domain/no-such-page` — the 404 page must appear.
 4. Send a test request **without a file**, then **with a file** — both must
@@ -67,5 +68,8 @@ The request didn't arrive:
   `/home/<user>/secrets/`, or the variable names are wrong;
 - "Rejected." — the site was opened from a domain other than `SITE.url`
   (for example, the host's technical subdomain);
-- "Too many requests" — wait 20 seconds between tests;
+- "Too many requests" — wait 20 seconds between tests. If real visitors get
+  it too and the site is behind Cloudflare, `SITE.form.clientIpHeader` isn't
+  set: everyone behind one Cloudflare edge shares one limit — set it to
+  `'CF-Connecting-IP'`, rebuild and upload again;
 - a delivery error — wrong token or chat id, or the bot wasn't added to the group.

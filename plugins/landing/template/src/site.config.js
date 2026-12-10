@@ -55,7 +55,12 @@ const PHONES = ['+15550102030'];
 const MAX_FILE_MB = 20;
 
 export const SITE = {
-	/** Canonical domain, no trailing slash. It is also `site` in astro.config.mjs. */
+	/**
+	 * Canonical domain, no trailing slash, no `www.` — `.htaccess` redirects
+	 * www to the bare domain, so a www address here would make every canonical
+	 * and sitemap URL a redirect (`npm run check` fails on it). It is also
+	 * `site` in astro.config.mjs.
+	 */
 	url: 'https://example.com',
 
 	name: 'Forze Landing Demo',
@@ -215,6 +220,14 @@ export const SITE = {
 		minFillSeconds: 3,
 		/** Minimum interval between requests from one IP, in seconds. */
 		rateLimitSeconds: 20,
+		/**
+		 * The header a proxy in front of the site puts the visitor's real IP in —
+		 * `'CF-Connecting-IP'` behind Cloudflare. Without it every visitor behind
+		 * the same proxy edge shares one rate limit. `null` — the connection's own
+		 * address. Set it ONLY when the site really is behind that proxy: without
+		 * the proxy anyone can send the header and dodge the limit.
+		 */
+		clientIpHeader: null,
 		/** Truncation of a single text field, in characters. */
 		maxFieldLength: 2000,
 		/** Telegram limits: sendMessage — 4096, the caption in sendDocument — 1024. */

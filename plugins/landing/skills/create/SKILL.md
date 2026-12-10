@@ -96,6 +96,7 @@ Until the person answers at stage 0, reply in the language they wrote to you in.
 ## Stages
 
 Tell the person which stage you are on: "Stage 3 of 10 — dependency check".
+Stage 0 is the introduction and isn't counted: the ten stages are 1–10.
 
 ### Stage 0. Introduction
 
@@ -187,9 +188,11 @@ npm audit
    `npm run build`, `npm run check`. Same major only; the pin stays exact
    (rule 4 of the project's `CLAUDE.md`).
 4. Run `npm audit` again and record the result.
-5. **What is left** (no fix, or only via a major upgrade) — read every
-   advisory and assess reachability in a static build (rule 6 of the
-   project's `CLAUDE.md`). Unreachable — record the CVE, why it doesn't apply
+5. **What is left** (no fix, or only via a major upgrade) — first look in
+   the project's `CLAUDE.md` ("Dependency security"): findings already
+   assessed there get the one changelog line it gives, unless one of its
+   "stops holding" conditions is met. Read every other advisory and assess
+   reachability in a static build (rule 6 of the project's `CLAUDE.md`). Unreachable — record the CVE, why it doesn't apply
    and when that would change. **A real vector** — stop and explain to the
    person in plain words what it means and what you propose.
 
@@ -401,7 +404,9 @@ What each stage is about:
   `messages` and `ui` in the site language, `form.notification` (the labels
   of the request the business gets in Telegram) in the language the business
   reads, `form.attachments` (`false` unless the business wants files with a
-  request — then delete `attach.svg` and `attached-file.svg`), `--footer-bg`
+  request — then delete `attach.svg` and `attached-file.svg`),
+  `form.clientIpHeader` (only if the site is behind Cloudflare or another
+  proxy — see `references/brief.md`), `--footer-bg`
   if the system's footer isn't the accent, `author` only if the client agreed
   to a credit. While translating,
   keep promises out of the interface strings that the brief doesn't make:

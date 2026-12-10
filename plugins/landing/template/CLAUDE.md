@@ -407,12 +407,15 @@ delivery is tested on the hosting after upload.
 
 1. **honeypot** — the `company` field must be empty;
 2. **fill duration** — `elapsedMs` is required and numeric;
-3. **Origin/Referer** — the request comes from our domain (against abuse from
-   other sites in a browser; a script outside a browser fakes the header —
-   so this is not the main defence);
+3. **Origin/Referer** — the request comes from our domain, with or without
+   `www.` (against abuse from other sites in a browser; a script outside a
+   browser fakes the header — so this is not the main defence);
 4. **file** — size, non-empty, extension, signature;
 5. **rate limit** — one request per IP per `form.rateLimitSeconds` (after the
-   file, so a file mistake doesn't block a retry);
+   file, so a file mistake doesn't block a retry). Behind Cloudflare or another
+   proxy set `form.clientIpHeader` (`'CF-Connecting-IP'`), or every visitor
+   behind one proxy edge shares a single limit — but only when the proxy is
+   really there: otherwise the header is the visitor's to fake;
 6. **credentials** — only now, so a bot never learns whether the form is configured.
 
 Three things that are easy to break again:
@@ -453,9 +456,29 @@ hosting; locally — to test the form).
 
 ### Dependency security
 
-The scaffold shipped with a clean `npm audit`, but advisories accumulate over
-time and a template can sit unused for months — so the audit runs at the start
-of every project and before every delivery (rule 6), never assumed.
+Advisories accumulate over time and a template can sit unused for months — so
+the audit runs at the start of every project and before every delivery (rule
+6), never assumed.
+
+**Already assessed — don't redo it, record it.** As of 10.12.2026 `npm audit`
+on the scaffold reports 4 moderate findings in one chain:
+`css-what` ← `css-select` ← `svgo` ← `astro` (GHSA-4x64-245j-54h4,
+GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff). The only offered fix is
+`npm audit fix --force`, which "fixes" it by going back to astro 5 — never.
+
+Unreachable here:
+
+- `css-what` and `css-select` are reached only through `svgo`;
+- Astro runs `svgo` only to optimize SVG files imported as components; the
+  scaffold imports none — its icons are plain files in `public/`;
+- even then the input would be the project's own SVGs at build time, never a
+  visitor's: there is no user input in rendering.
+
+In the changelog, one line is enough: "npm audit: 4 moderate (css-what via
+svgo), assessed in CLAUDE.md — unreachable". The assessment stops holding when
+the project imports SVGs as components from a source it doesn't control, when
+a new advisory appears in this chain, or when an astro 7.x release moves
+`svgo` past the fix — then take that release (rule 6, step 3).
 
 If the audit ever shows a finding that can't be closed: there is no SSR, no
 adapter, no server islands, no `astro:assets` and no user input in rendering
@@ -465,7 +488,8 @@ here. Added any of these — the previous assessment no longer holds.
 
 `npm run check` (`tools/check.mjs`) reads the built `dist/` and fails if
 something that must not reach the client is left: scaffold placeholder values,
-`data-demo-content`, a missing OG image, a page without `canonical`, broken
+`data-demo-content`, a missing OG image, a page without `canonical`, a
+`SITE.url` written with `www.` (`.htaccess` makes the bare domain canonical), broken
 `ld+json`, a duplicate `id`, a broken local link, `robots.txt` without
 `Sitemap:`, missing `form.php` / `form.limits.json` / `.htaccess`, `.env` in
 the build, the scaffold's favicons, a file under `assets/` that nothing refers
